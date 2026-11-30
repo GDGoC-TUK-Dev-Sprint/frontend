@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import Badge, { StatusBadge } from '../../components/Badge';
@@ -20,16 +20,18 @@ export default function VisitInfoSection({ place }: { place: PlaceDetail }) {
     <View style={styles.section}>
       <View style={styles.header}>
         <Text style={styles.heading}>{t('placeDetail.visitInfo')}</Text>
-        <StatusBadge
-          status={operating.isOpen ? 'open' : 'closed'}
-          label={
-            operating.isOpen
-              ? operating.lastEntry
-                ? t('placeDetail.openUntil', { time: operating.lastEntry })
-                : t('placeDetail.open')
-              : t('placeDetail.closed')
-          }
-        />
+        {operating && (
+          <StatusBadge
+            status={operating.isOpen ? 'open' : 'closed'}
+            label={
+              operating.isOpen
+                ? operating.lastEntry
+                  ? t('placeDetail.openUntil', { time: operating.lastEntry })
+                  : t('placeDetail.open')
+                : t('placeDetail.closed')
+            }
+          />
+        )}
       </View>
 
       <View style={styles.grid}>
@@ -39,12 +41,14 @@ export default function VisitInfoSection({ place }: { place: PlaceDetail }) {
             label={t('placeDetail.hours')}
             value={hours?.value}
             note={hours?.note}
+            detail={hours?.detail}
           />
           <InfoCard
             icon={CloseCalendarIcon}
             label={t('placeDetail.closedDays')}
             value={closedDays?.value}
             note={closedDays?.note}
+            detail={closedDays?.detail}
           />
         </View>
 
@@ -94,20 +98,40 @@ function InfoCard({
   label,
   value,
   note,
+  detail,
 }: {
   icon: React.FC<SvgProps>;
   label: string;
   value?: string;
   note?: string;
+  detail?: string; // 「원문 보기」로 펼치는 원문
 }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  // 원문만 있으면 4줄까지 보여주고 나머지는 「원문 보기」로 펼친다
+  const rawOnly = !detail && !!value && value.length > 40;
   return (
     <View style={[styles.card, styles.half]}>
       <CardLabel icon={icon} label={label} />
-      <Text style={styles.value}>
+      <Text
+        style={styles.value}
+        numberOfLines={rawOnly && !open ? 4 : undefined}
+      >
         {value ? stripHtml(value) : t('placeDetail.noInfo')}
       </Text>
       {note && <Text style={styles.note}>{stripHtml(note)}</Text>}
+      {detail && open && <Text style={styles.note}>{detail}</Text>}
+      {(detail || rawOnly) && (
+        <Pressable
+          onPress={() => setOpen(!open)}
+          hitSlop={8}
+          accessibilityRole="button"
+        >
+          <Text style={styles.toggle}>
+            {t(open ? 'placeDetail.hideRaw' : 'placeDetail.showRaw')}
+          </Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -134,6 +158,11 @@ const styles = StyleSheet.create({
   cardLabel: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   value: { ...typography.bodyStrong, paddingTop: 2, color: colors.text.base },
   note: { ...typography.bodySubtle, color: colors.text.muted },
+  toggle: {
+    ...typography.bodySubtle,
+    paddingTop: 4,
+    color: colors.brand.primary,
+  },
   feeHeader: {
     flexDirection: 'row',
     alignItems: 'center',

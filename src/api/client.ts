@@ -1,14 +1,10 @@
-import { Platform } from 'react-native';
 import i18n from '../i18n';
+import { getCurrency } from '../settings/preferences';
 import { clearTokens, saveTokens, type Tokens } from '../auth/tokenStorage';
 
-// 개발 서버(맥에서 띄운 백엔드). Android 에뮬레이터에서 맥의 localhost는 10.0.2.2다
-// TODO: 실기기 테스트·배포 서버 주소가 정해지면 빌드별로 나눈다
-export const API_BASE_URL =
-  Platform.OS === 'android' ? 'http://10.0.2.2:8080' : 'http://localhost:8080';
-
-// TODO: 설정 팝업(10)을 만들면 기기에 저장한 표시 통화로 바꾼다 (spec F7-3, F7-5)
-const currency = 'KRW';
+// 배포 서버 (backend develop이 자동 배포된다)
+// 맥에서 띄운 백엔드를 쓸 때는 iOS 'http://localhost:8080', Android 에뮬레이터 'http://10.0.2.2:8080'으로 바꾼다
+export const API_BASE_URL = 'https://api.koready.store';
 
 // 서버 오류 본문 {code, message, fields}. status 0은 서버에 닿지 못한 경우(통신 오류)
 export class ApiError extends Error {
@@ -44,7 +40,7 @@ async function send(
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'Accept-Language': i18n.language === 'ko' ? 'ko' : 'en',
-    'X-Currency': currency,
+    'X-Currency': getCurrency(),
   };
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
