@@ -82,6 +82,8 @@ export default function TripConditionScreen({ navigation, route }: Props) {
       setTrip(form.toTrip(await createTrip(body)));
       navigation.replace('PlaceSelect');
     } catch (e) {
+      // 화면 문구로는 원인이 안 보여 개발 중에는 서버 응답(상태·코드·필드)을 Metro 로그로 본다
+      if (__DEV__) console.warn('여행 만들기 실패', e, body);
       // 끝나지 않은 확정 여행은 하나만 둔다 (메인 티켓의 X로 지운다)
       const active = e instanceof ApiError && e.code === 'ACTIVE_TRIP_EXISTS';
       setSubmitError(

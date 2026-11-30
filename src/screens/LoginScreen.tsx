@@ -73,6 +73,8 @@ export default function LoginScreen({ navigation }: Props) {
       const cancelled =
         isErrorWithCode(e) && e.code === statusCodes.IN_PROGRESS;
       if (!cancelled) {
+        // 화면 문구는 두 가지뿐이라 원인(Google SDK 오류 코드·서버 응답)은 개발 중 Metro 로그로 본다
+        if (__DEV__) console.warn('Google 로그인 실패', e);
         const rejected = e instanceof ApiError && e.status === 401;
         setError(t(rejected ? 'auth.googleFailed' : 'auth.networkError'));
       }
