@@ -110,6 +110,17 @@
     "notFound": "Notice not found"
   },
   "placeDetail": {
+    "alwaysOpen": "Open 24 hours",
+    "closedOnDay": "Closed that day",
+    "lastEntry": "Last entry {{time}}",
+    "breakTime": "Break {{time}}",
+    "onVisitDay": "On your visit, {{date}}",
+    "onToday": "Today, {{date}}",
+    "weeklyClosed": "Closed {{days}}",
+    "noClosedDay": "No regular closing day",
+    "showRaw": "Show original",
+    "hideRaw": "Hide original",
+    "days": {"MON": "Mon", "TUE": "Tue", "WED": "Wed", "THU": "Thu", "FRI": "Fri", "SAT": "Sat", "SUN": "Sun"},
     "free": "Free",
     "photoCount": "{{index}} / {{total}}",
     "rating": "★ {{average}} · {{count}} reviews",

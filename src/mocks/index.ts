@@ -246,8 +246,9 @@ export type PlaceDetail = {
   rating?: { average: number; count: number };
   address: string;
   operating?: { isOpen: boolean; lastEntry?: string }; // 서버가 한국 시간 기준으로 판단. 모르면 없다
-  hours?: { value: string; note?: string };
-  closedDays?: { value: string; note?: string };
+  // value는 짧게 정리한 값, detail은 접어 두는 원문
+  hours?: { value: string; note?: string; detail?: string };
+  closedDays?: { value: string; note?: string; detail?: string };
   fees?: { rows: { label: string; value: string }[]; note?: string };
   overview: string;
   transit?: {

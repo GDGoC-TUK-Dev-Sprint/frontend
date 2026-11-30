@@ -36,7 +36,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'PlaceDetail'>;
 
 // Figma 「07 장소 상세」 (spec F2-3). GET /api/places/{placeId}. 지금 여행을 넘기면 그 일정에 담긴 장소인지도 받는다
 export default function PlaceDetailScreen({ route, navigation }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { placeId } = route.params;
   const { trip } = useTrip();
@@ -49,7 +49,7 @@ export default function PlaceDetailScreen({ route, navigation }: Props) {
     setFailed(undefined);
     getPlaceDetail(placeId, tripId)
       .then(res => {
-        const detail = toPlaceDetail(res, t('placeDetail.free'));
+        const detail = toPlaceDetail(res, t, i18n.language);
         setPlace(detail);
         setFavorite(detail.isFavorite);
       })
@@ -58,7 +58,7 @@ export default function PlaceDetailScreen({ route, navigation }: Props) {
           e instanceof ApiError && e.status === 404 ? 'notFound' : 'network',
         ),
       );
-  }, [placeId, tripId, t]);
+  }, [placeId, tripId, t, i18n.language]);
   useEffect(load, [load]);
 
   // 화면을 먼저 바꾸고, 실패하면 되돌린다 (F12-3)

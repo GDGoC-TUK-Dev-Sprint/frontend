@@ -118,6 +118,17 @@
     "notFound": "공지사항을 찾을 수 없어요"
   },
   "placeDetail": {
+    "alwaysOpen": "24시간 운영",
+    "closedOnDay": "이날 휴무",
+    "lastEntry": "입장 마감 {{time}}",
+    "breakTime": "휴게 {{time}}",
+    "onVisitDay": "방문일 {{date}} 기준",
+    "onToday": "오늘 {{date}} 기준",
+    "weeklyClosed": "매주 {{days}}요일",
+    "noClosedDay": "정기 휴무 없음",
+    "showRaw": "원문 보기",
+    "hideRaw": "원문 접기",
+    "days": {"MON": "월", "TUE": "화", "WED": "수", "THU": "목", "FRI": "금", "SAT": "토", "SUN": "일"},
     "free": "무료",
     "photoCount": "{{index}} / {{total}}",
     "rating": "★ {{average}} · 리뷰 {{count}}개",
