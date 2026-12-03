@@ -100,15 +100,23 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // 릴리스 서명 키는 Git에 올리지 않는 android/local.properties에서 읽는다 (CLAUDE.md 5절)
+        if (localProperties.getProperty("RELEASE_STORE_FILE")) {
+            release {
+                storeFile file(localProperties.getProperty("RELEASE_STORE_FILE"))
+                storePassword localProperties.getProperty("RELEASE_STORE_PASSWORD")
+                keyAlias localProperties.getProperty("RELEASE_KEY_ALIAS")
+                keyPassword localProperties.getProperty("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // 키가 없으면 서명하지 않은 APK·AAB가 나온다. 누구나 가진 debug 키로는 서명하지 않는다
+            signingConfig signingConfigs.findByName("release")
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
