@@ -95,12 +95,7 @@ export default function TripConditionScreen({ navigation, route }: Props) {
 
   if (!options) {
     return loadFailed ? (
-      <StateView
-        type="error"
-        message={t('auth.networkError')}
-        retryLabel={t('common.retry')}
-        onRetry={loadOptions}
-      />
+      <StateView type="error" onRetry={loadOptions} />
     ) : (
       <StateView type="loading" />
     );
