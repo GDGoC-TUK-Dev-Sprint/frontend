@@ -46,3 +46,7 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
   isErrorWithCode: () => false,
   statusCodes: {},
 }));
+
+// 리포트 이미지 캡처·공유는 네이티브 모듈이라 테스트에서는 빈 함수로 바꾼다
+jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn() }));
+jest.mock('react-native-share', () => ({ open: jest.fn() }));
