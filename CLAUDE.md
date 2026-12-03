@@ -75,6 +75,7 @@ npm test                    # Jest
 - 네이버 지도 Client ID는 Git에 올리지 않는다. 빌드 전에 각자 아래 두 파일을 만든다. 없으면 지도만 인증 실패로 회색이 된다.
   - Android: `android/local.properties`에 `NAVER_MAP_CLIENT_ID=값`
   - iOS: `ios/Koready/Secrets.example.xcconfig`를 `ios/Koready/Secrets.xcconfig`로 복사하고 값을 넣는다
+- Android 릴리스 서명 키(업로드 키)도 Git에 올리지 않는다. `android/local.properties`에 `RELEASE_STORE_FILE`(app 폴더 기준 또는 절대 경로), `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`를 넣는다. 없으면 릴리스는 서명되지 않은 채로 빌드된다(debug 키로 서명하지 않는다)
 - TODO: 릴리스 빌드 명령(Android APK·AAB, iOS 아카이브). 저장소에 스크립트가 없다.
 - TODO: 타입 체크 스크립트. 저장소에 스크립트가 없다.
 ## 6. 코드 규칙과 폴더 구조
