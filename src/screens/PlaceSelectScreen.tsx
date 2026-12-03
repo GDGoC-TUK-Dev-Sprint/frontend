@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,93 +15,39 @@ import ArrowForwardIcon from '../assets/icons/arrow-forward.svg';
 import EffectIcon from '../assets/icons/effect.svg';
 import WarningIcon from '../assets/icons/warning.svg';
 import { ApiError } from '../api/client';
-import {
-  createRoute,
-  getCandidates,
-  toCandidate,
-  type CandidatePage,
-} from '../api/trips';
+import { createRoute } from '../api/trips';
 import type { Candidate } from '../mocks';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { useTrip } from '../trips/TripContext';
 import { colors, shadow, spacing, typography } from '../theme/tokens';
 import ConditionCard from './placeSelect/ConditionCard';
+import { PAGE_SIZE, useCandidates } from './placeSelect/useCandidates';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PlaceSelect'>;
 
-const PAGE_SIZE = 5; // spec F2-11, 서버 기본값과 같다
-const SEARCH_DELAY_MS = 300;
-
-// Figma 「02c 장소 선택」 (spec F2). 후보는 GET /api/trips/{tripId}/candidates
+// Figma 「02c 장소 선택」 (spec F2). 후보 목록·검색·담기 상태는 placeSelect/useCandidates
 export default function PlaceSelectScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { trip, setTrip } = useTrip();
-  const [query, setQuery] = useState('');
-  const [themeCode, setThemeCode] = useState<string>(); // 없으면 전체
-  const [page, setPage] = useState(1);
-  const [result, setResult] = useState<CandidatePage>();
-  const [loadFailed, setLoadFailed] = useState(false);
-  // 담은 장소. 저장 API 없이 동선 만들기 요청에 담아 보낸다 (F2-12). 동선에 이미 들어간 장소(inTrip)는 처음에 담아 둔다
-  const [picked, setPicked] = useState<Candidate[]>([]);
-  const [seen, setSeen] = useState<string[]>([]); // 이미 담아 본 inTrip 장소 (빼면 다시 담지 않는다)
+  const {
+    query,
+    search,
+    themeCode,
+    selectTheme,
+    page,
+    setPage,
+    totalPages,
+    result,
+    items: pageItems,
+    loadFailed,
+    picked,
+    isPicked,
+    togglePick,
+  } = useCandidates(trip);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const tripId = trip?.tripId;
-  // 조건을 바꾸면 후보가 달라지고 서버가 동선을 지운다. 담은 장소를 비우고 첫 페이지부터 다시 받는다
-  const conditionKey = trip
-    ? [
-        trip.stayName,
-        trip.startDate,
-        trip.endDate,
-        trip.travelers,
-        trip.themes.map(c => c.code).join(),
-      ].join('|')
-    : '';
-  const [lastConditionKey, setLastConditionKey] = useState(conditionKey);
-  if (conditionKey !== lastConditionKey) {
-    setLastConditionKey(conditionKey);
-    setPicked([]);
-    setSeen([]);
-    setPage(1);
-  }
-
-  // 검색어는 입력이 멈춘 뒤, 카테고리·페이지는 바로 다시 부른다. 늦게 온 이전 응답은 버린다
-  useEffect(() => {
-    if (!tripId) return;
-    let stale = false;
-    const q = query.trim();
-    const timer = setTimeout(
-      () => {
-        setLoadFailed(false);
-        getCandidates(tripId, {
-          category: q ? undefined : themeCode,
-          query: q || undefined,
-          page: page - 1,
-        })
-          .then(res => {
-            if (stale) return;
-            setResult(res);
-            const inTrip = res.items
-              .filter(item => item.inTrip)
-              .map(toCandidate)
-              .filter(c => !seen.includes(c.placeId));
-            if (inTrip.length) {
-              setSeen(prev => [...prev, ...inTrip.map(c => c.placeId)]);
-              setPicked(prev => [...prev, ...inTrip]);
-            }
-          })
-          .catch(() => !stale && setLoadFailed(true));
-      },
-      q ? SEARCH_DELAY_MS : 0,
-    );
-    return () => {
-      stale = true;
-      clearTimeout(timer);
-    };
-    // seen은 담기 기록이라 다시 부를 이유가 아니다
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tripId, query, themeCode, page, conditionKey]);
 
   if (!trip || !tripId) {
     return <StateView type="empty" message={t('placeSelect.noTrip')} />;
@@ -112,24 +58,6 @@ export default function PlaceSelectScreen({ navigation }: Props) {
   const range = guide
     ? { min: guide.recommendedMin, max: guide.recommendedMax }
     : { min: 0, max: 0 };
-  const pageItems = result?.items.map(toCandidate) ?? [];
-  const totalPages = Math.max(
-    Math.ceil((result?.totalCount ?? 0) / PAGE_SIZE),
-    1,
-  );
-  // 검색어·카테고리가 바뀌면 첫 페이지부터
-  const changeFilter = (next: () => void) => {
-    next();
-    setPage(1);
-  };
-
-  const isPicked = (placeId: string) => picked.some(p => p.placeId === placeId);
-  const togglePick = (place: Candidate) =>
-    setPicked(prev =>
-      isPicked(place.placeId)
-        ? prev.filter(p => p.placeId !== place.placeId)
-        : [...prev, place],
-    );
 
   // 추천 이유 코드를 화면 문구로: "쇼핑 테마", "숙소 가까움"
   const reasonLabel = (code: string, place: Candidate) =>
@@ -207,7 +135,7 @@ export default function PlaceSelectScreen({ navigation }: Props) {
         <View style={styles.filters}>
           <TextField
             value={query}
-            onChangeText={text => changeFilter(() => setQuery(text))}
+            onChangeText={search}
             placeholder={t('placeSelect.searchPlaceholder')}
             clearLabel={t('common.clear')}
             search
@@ -221,14 +149,14 @@ export default function PlaceSelectScreen({ navigation }: Props) {
             <Chip
               label={t('placeSelect.all')}
               selected={!themeCode}
-              onPress={() => changeFilter(() => setThemeCode(undefined))}
+              onPress={() => selectTheme(undefined)}
             />
             {themes.map(theme => (
               <Chip
                 key={theme.code}
                 label={theme.name}
                 selected={themeCode === theme.code}
-                onPress={() => changeFilter(() => setThemeCode(theme.code))}
+                onPress={() => selectTheme(theme.code)}
               />
             ))}
           </ScrollView>
