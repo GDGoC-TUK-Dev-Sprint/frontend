@@ -381,6 +381,8 @@
     "shareTitle": "Spending breakdown",
     "shareTotal": "100% total",
     "backToTrips": "Back to my trips",
+    "shareReport": "Save & share report image",
+    "shareFailed": "Couldn't create the report image. Please try again.",
     "writeExpense": "Enter expenses",
     "viewReport": "View report"
   }

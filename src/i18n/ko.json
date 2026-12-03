@@ -389,6 +389,8 @@
     "shareTitle": "실제 지출 비중",
     "shareTotal": "총 100%",
     "backToTrips": "내 여행으로 돌아가기",
+    "shareReport": "리포트 이미지 저장 및 공유",
+    "shareFailed": "리포트 이미지를 만들지 못했어요. 다시 시도해주세요.",
     "writeExpense": "지출 입력",
     "viewReport": "리포트 보기"
   }
