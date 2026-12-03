@@ -56,12 +56,7 @@ export default function CostEstimateScreen({ navigation }: Props) {
   }
   if (!estimate) {
     return failed ? (
-      <StateView
-        type="error"
-        message={t('auth.networkError')}
-        retryLabel={t('common.retry')}
-        onRetry={load}
-      />
+      <StateView type="error" onRetry={load} />
     ) : (
       <StateView type="loading" />
     );

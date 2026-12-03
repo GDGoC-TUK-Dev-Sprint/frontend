@@ -73,14 +73,7 @@ export default function PlaceDetailScreen({ route, navigation }: Props) {
   // 받는 동안에는 목록에서 받은 사진·이름·분류를 먼저 보여준다
   const preview = route.params.preview;
   if (failed === 'network') {
-    return (
-      <StateView
-        type="error"
-        message={t('auth.networkError')}
-        retryLabel={t('common.retry')}
-        onRetry={load}
-      />
-    );
+    return <StateView type="error" onRetry={load} />;
   }
   if (!place && !failed && !preview) {
     return <StateView type="loading" />;

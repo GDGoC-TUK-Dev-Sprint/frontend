@@ -97,14 +97,7 @@ export default function MapScreen({ navigation, route: screen }: Props) {
 
   // 동선이 있는 여행인데 일정을 받지 못했으면 다시 시도. 받는 동안에는 지도만 보인다
   if (trip?.days && !day && failed) {
-    return (
-      <StateView
-        type="error"
-        message={t('auth.networkError')}
-        retryLabel={t('common.retry')}
-        onRetry={reload}
-      />
-    );
+    return <StateView type="error" onRetry={reload} />;
   }
 
   // 숙소 → 장소 1~N → 숙소를 방문 순서대로 직선으로 잇는다

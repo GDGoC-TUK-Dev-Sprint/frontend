@@ -52,12 +52,7 @@ export default function RouteScreen({ navigation }: Props) {
   const tripId = trip.tripId;
   if (!day) {
     return failed ? (
-      <StateView
-        type="error"
-        message={t('auth.networkError')}
-        retryLabel={t('common.retry')}
-        onRetry={reload}
-      />
+      <StateView type="error" onRetry={reload} />
     ) : (
       <StateView type="loading" />
     );

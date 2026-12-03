@@ -97,12 +97,7 @@ export default function ExpenseInputScreen({ navigation, route }: Props) {
 
   if (!sheet) {
     return error ? (
-      <StateView
-        type="error"
-        message={error}
-        retryLabel={t('common.retry')}
-        onRetry={load}
-      />
+      <StateView type="error" message={error} onRetry={load} />
     ) : (
       <StateView type="loading" />
     );
