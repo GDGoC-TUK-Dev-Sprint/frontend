@@ -5,6 +5,7 @@ import { clearTokens, saveTokens, type Tokens } from '../auth/tokenStorage';
 // 배포 서버 (backend develop이 자동 배포된다)
 // 맥에서 띄운 백엔드를 쓸 때는 iOS 'http://localhost:8080', Android 에뮬레이터 'http://10.0.2.2:8080'으로 바꾼다
 export const API_BASE_URL = 'https://api.koready.store';
+const REQUEST_TIMEOUT_MS = 10000;
 
 // 서버 오류 본문 {code, message, fields}. status 0은 서버에 닿지 못한 경우(통신 오류)
 export class ApiError extends Error {
@@ -48,14 +49,20 @@ async function send(
   if (auth && session) {
     headers.Authorization = `Bearer ${session.accessToken}`;
   }
+  // 서버가 응답하지 않으면 OS 기본(약 60초)까지 로딩이 계속되므로 10초에 끊고 통신 오류로 본다
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     return await fetch(API_BASE_URL + path, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
     });
   } catch {
     throw new ApiError(0, 'NETWORK');
+  } finally {
+    clearTimeout(timer);
   }
 }
 

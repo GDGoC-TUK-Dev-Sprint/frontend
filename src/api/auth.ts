@@ -9,6 +9,11 @@ export function login(loginId: string, password: string) {
   });
 }
 
+// 회원 탈퇴 (API 7). 서버가 그 사용자의 여행·찜·지출·토큰을 모두 지운다 (204). 확인 창은 앱에서 띄운다
+export function withdraw() {
+  return request<void>('DELETE', '/api/users/me');
+}
+
 export function signup(body: {
   name: string;
   loginId: string;

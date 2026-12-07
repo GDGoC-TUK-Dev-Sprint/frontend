@@ -277,7 +277,14 @@
     "account": "Account",
     "logout": "Log out",
     "withdraw": "Delete account",
-    "withdrawPending": "Account deletion is coming soon"
+    "expenseReport": "Expense report",
+    "endTrip": "End trip",
+    "endTripTitle": "End this trip?",
+    "endTripMessage": "Once ended, you can enter your expenses from past trips.",
+    "endTripConfirm": "End",
+    "endTripNotOngoing": "Only trips in progress can be ended. You can end a trip from the day after it starts.",
+    "withdrawTitle": "Delete account",
+    "withdrawMessage": "Your trips, saved places and expenses will be deleted and cannot be restored."
   },
   "lodging": {
     "title": "Your stay",
