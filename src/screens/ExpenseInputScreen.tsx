@@ -37,6 +37,7 @@ import {
   typography,
 } from '../theme/tokens';
 import { decimalsOf, parseAmount, roundTo } from '../utils/money';
+import { useCurrency } from '../settings/preferences';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExpenseInput'>;
 
@@ -75,6 +76,7 @@ export default function ExpenseInputScreen({ navigation, route }: Props) {
   const [rows, setRows] = useState<Row[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
+  const displayCurrency = useCurrency();
 
   const load = useCallback(() => {
     setError(undefined);
@@ -93,7 +95,8 @@ export default function ExpenseInputScreen({ navigation, route }: Props) {
         ),
       );
   }, [tripId, t]);
-  useEffect(load, [load]);
+  // 표시 통화를 바꾸면 금액을 새 통화로 다시 받는다 (적던 금액은 저장된 값으로 돌아간다)
+  useEffect(load, [load, displayCurrency]);
 
   if (!sheet) {
     return error ? (

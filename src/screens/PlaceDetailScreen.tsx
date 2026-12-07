@@ -19,6 +19,7 @@ import {
 } from '../api/places';
 import type { PlaceDetail } from '../mocks';
 import { useTrip } from '../trips/TripContext';
+import { useCurrency } from '../settings/preferences';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import {
   colors,
@@ -44,6 +45,7 @@ export default function PlaceDetailScreen({ route, navigation }: Props) {
   const [place, setPlace] = useState<PlaceDetail>();
   const [failed, setFailed] = useState<'notFound' | 'network'>();
   const [favorite, setFavorite] = useState(false);
+  const displayCurrency = useCurrency();
 
   const load = useCallback(() => {
     setFailed(undefined);
@@ -59,7 +61,8 @@ export default function PlaceDetailScreen({ route, navigation }: Props) {
         ),
       );
   }, [placeId, tripId, t, i18n.language]);
-  useEffect(load, [load]);
+  // 표시 통화를 바꾸면 요금을 새 통화로 다시 받는다
+  useEffect(load, [load, displayCurrency]);
 
   // 화면을 먼저 바꾸고, 실패하면 되돌린다 (F12-3)
   const toggleFavorite = () => {
