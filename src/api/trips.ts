@@ -142,6 +142,11 @@ export function updateTrip(tripId: number, body: TripRequest) {
   return request<TripSummary>('PUT', `/api/trips/${tripId}`, { body });
 }
 
+// 마이페이지 "여행 종료하기" (API 33). 이미 끝난 여행이어도 204
+export function endTrip(tripId: number) {
+  return request<void>('POST', `/api/trips/${tripId}/end`);
+}
+
 // 메인 티켓의 X. 확정 여부와 관계없이 지운다 (204)
 export function deleteTrip(tripId: number) {
   return request<void>('DELETE', `/api/trips/${tripId}`);

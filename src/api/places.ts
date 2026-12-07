@@ -55,6 +55,14 @@ export function setFavorite(placeId: string, on: boolean) {
   return request<void>(on ? 'PUT' : 'DELETE', `/api/favorites/${placeId}`);
 }
 
+// 마이페이지 찜한 장소 (API 명세 13). 최근 찜한 순. totalCount가 찜 개수다
+export function listFavorites(size = 3) {
+  return request<{
+    items: { place: PlaceSummary; favoritedAt: string }[];
+    totalCount: number;
+  }>('GET', `/api/favorites?page=0&size=${size}`);
+}
+
 // 운영시간·휴무를 짧게: 서버가 정리한 요일별 시간이 있으면 방문일(일정에 담긴 장소) 또는 오늘 기준 한 줄로 보여주고
 // 원문(R-K09 자유 텍스트)은 「원문 보기」로 접어 둔다. 정리된 값이 없으면 원문만 보여준다
 function visitHours(res: PlaceDetailResponse, t: TFunction, locale: string) {

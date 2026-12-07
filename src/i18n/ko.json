@@ -285,7 +285,14 @@
     "account": "계정 관리",
     "logout": "로그아웃",
     "withdraw": "회원 탈퇴",
-    "withdrawPending": "회원 탈퇴는 아직 준비 중이에요"
+    "expenseReport": "지출 리포트",
+    "endTrip": "여행 종료하기",
+    "endTripTitle": "여행을 종료할까요?",
+    "endTripMessage": "종료하면 이전 여행 기록에서 지출을 입력할 수 있어요.",
+    "endTripConfirm": "종료",
+    "endTripNotOngoing": "진행 중인 여행만 종료할 수 있어요. 여행 시작일 다음 날부터 종료할 수 있어요.",
+    "withdrawTitle": "회원 탈퇴",
+    "withdrawMessage": "탈퇴하면 여행·찜·지출 기록이 모두 삭제되고 되돌릴 수 없어요."
   },
   "lodging": {
     "title": "숙소 위치",
