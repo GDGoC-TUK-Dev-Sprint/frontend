@@ -11,6 +11,7 @@ import { ApiError } from '../api/client';
 import { confirmTrip, getCostEstimate, type CostEstimate } from '../api/trips';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { useTrip } from '../trips/TripContext';
+import { useCurrency } from '../settings/preferences';
 import {
   colors,
   fontFamily,
@@ -41,6 +42,7 @@ export default function CostEstimateScreen({ navigation }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const tripId = trip?.tripId;
+  const displayCurrency = useCurrency();
 
   const load = useCallback(() => {
     if (!tripId) return;
@@ -49,7 +51,8 @@ export default function CostEstimateScreen({ navigation }: Props) {
       .then(setEstimate)
       .catch(() => setFailed(true));
   }, [tripId]);
-  useEffect(load, [load]);
+  // 표시 통화를 바꾸면 금액을 새 통화로 다시 받는다
+  useEffect(load, [load, displayCurrency]);
 
   if (!trip || !tripId) {
     return <StateView type="empty" message={t('placeSelect.noTrip')} />;

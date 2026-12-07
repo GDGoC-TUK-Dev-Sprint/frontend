@@ -33,6 +33,7 @@ import {
   typography,
 } from '../theme/tokens';
 import { formatMonthDay, parseDate } from '../utils/date';
+import { useCurrency } from '../settings/preferences';
 import { formatMoney, formatRange, type Money } from '../utils/money';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExpenseReport'>;
@@ -53,6 +54,7 @@ export default function ExpenseReportScreen({ navigation, route }: Props) {
   const [report, setReport] = useState<ExpenseReport>();
   const [error, setError] = useState<string>();
   const [basis, setBasis] = useState<Basis>('total');
+  const displayCurrency = useCurrency();
 
   const load = useCallback(() => {
     setError(undefined);
@@ -68,7 +70,8 @@ export default function ExpenseReportScreen({ navigation, route }: Props) {
         ),
       );
   }, [tripId, t]);
-  useEffect(load, [load]);
+  // 표시 통화를 바꾸면 금액을 새 통화로 다시 받는다
+  useEffect(load, [load, displayCurrency]);
 
   const reportRef = useRef<React.ComponentRef<typeof View>>(null);
   const share = async () => {
