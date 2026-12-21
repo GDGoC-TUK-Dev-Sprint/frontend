@@ -31,12 +31,13 @@ export function setSessionExpiredHandler(handler: () => void) {
   onSessionExpired = handler;
 }
 
-type Options = { body?: unknown; auth?: boolean };
+// timeoutMs: 답이 오래 걸리는 호출(챗봇)만 기본 10초 대신 쓴다
+type Options = { body?: unknown; auth?: boolean; timeoutMs?: number };
 
 async function send(
   method: string,
   path: string,
-  { body, auth = true }: Options,
+  { body, auth = true, timeoutMs = REQUEST_TIMEOUT_MS }: Options,
 ) {
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -51,7 +52,7 @@ async function send(
   }
   // 서버가 응답하지 않으면 OS 기본(약 60초)까지 로딩이 계속되므로 10초에 끊고 통신 오류로 본다
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(API_BASE_URL + path, {
       method,

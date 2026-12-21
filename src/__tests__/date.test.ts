@@ -1,5 +1,6 @@
 import {
   formatDateRange,
+  formatTime,
   minutesBetween,
   monthGrid,
   nightsBetween,
@@ -64,4 +65,9 @@ test('알림 시간 표시', () => {
 test('HH:mm 두 시각 사이 분을 계산한다', () => {
   expect(minutesBetween('10:00', '11:30')).toBe(90);
   expect(minutesBetween('09:40', '19:00')).toBe(560);
+});
+
+test('시각 표시: 오후 12:14', () => {
+  expect(formatTime(new Date(2026, 11, 20, 12, 14), 'ko')).toBe('오후 12:14');
+  expect(formatTime(new Date(2026, 11, 20, 9, 5), 'en')).toMatch(/^9:05\sAM$/);
 });

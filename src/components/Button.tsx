@@ -88,11 +88,13 @@ export function IconButton({
   accessibilityLabel,
   onPress,
   variant = 'primary',
+  disabled,
   style,
 }: {
   icon: React.FC<SvgProps>;
   accessibilityLabel: string;
   onPress?: () => void;
+  disabled?: boolean;
   variant?: 'primary' | 'secondary';
   style?: StyleProp<ViewStyle>;
 }) {
@@ -101,8 +103,15 @@ export function IconButton({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      disabled={disabled}
       accessibilityLabel={accessibilityLabel}
-      style={[styles.iconButton, { backgroundColor: bg }, style]}
+      accessibilityState={{ disabled }}
+      style={[
+        styles.iconButton,
+        { backgroundColor: bg },
+        disabled && styles.disabled,
+        style,
+      ]}
     >
       <Icon
         width={24}
