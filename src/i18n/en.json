@@ -392,5 +392,39 @@
     "shareFailed": "Couldn't create the report image. Please try again.",
     "writeExpense": "Enter expenses",
     "viewReport": "View report"
+  },
+  "chatbot": {
+    "introTitle": "Ask anything about\ntraveling in Korea!",
+    "introBody": "KOREADY AI uses public tourism data and your itinerary to tell you just what you need.",
+    "featureData": "Public data\nconnected",
+    "featureLanguage": "Multilingual\nsupport",
+    "botName": "KOREADY Travel Guide",
+    "typing": "Writing an answer…",
+    "placeholder": "Ask anything about your trip",
+    "send": "Send",
+    "resend": "Send again",
+    "suggestedTitle": "How about these questions?",
+    "walkFrom": "{{minutes}} min walk from {{label}}",
+    "distanceFrom": "{{distance}} from {{label}}",
+    "detail": "View details",
+    "addToDay": "Add to Day {{day}}",
+    "adding": "Adding…",
+    "inTrip": "In your Day {{day}} plan",
+    "added": "Added to Day {{day}}",
+    "sendError": {
+      "network": "We couldn't get an answer because of a connection problem.",
+      "unavailable": "We can't write an answer right now. Please try again shortly.",
+      "limit": "You've used all of today's questions. Please come back tomorrow.",
+      "unknown": "We couldn't get an answer. Please try again shortly."
+    },
+    "addError": {
+      "network": "Couldn't add it because of a connection problem. Please try again.",
+      "alreadyInTrip": "This place is already in your plan on another day.",
+      "tripCompleted": "You can't add places to a trip that has ended.",
+      "dayPassed": "You can't add places to a day that has passed.",
+      "dayFull": "You can't add more places to this day.",
+      "notSelectable": "This place can't be added to this day.",
+      "unknown": "Couldn't add it. Please try again shortly."
+    }
   }
 }

@@ -29,6 +29,10 @@ export const formatDateRange = (start: Date, end: Date) =>
 export const formatMonthDay = (date: Date, locale: string) =>
   date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 
+// "오후 12:14" · "12:14 PM"
+export const formatTime = (date: Date, locale: string) =>
+  date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+
 // 박 수. 같은 날이면 0 (서머타임으로 하루가 23·25시간이어도 반올림으로 맞춘다)
 export const nightsBetween = (start: Date, end: Date) =>
   Math.round(

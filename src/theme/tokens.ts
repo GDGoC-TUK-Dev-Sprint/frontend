@@ -15,6 +15,7 @@ export const colors = {
     negativeSoft: '#FFF2F2',
     negativeSubtle: '#FFEAEA',
     iconBg: '#F1F5F9', // 아이콘 배경 (알림·공지·조건 카드) — 디자인 시스템에 없음, 확인 필요
+    reply: '#F9F9FB', // 챗봇 답변 말풍선 — 디자인 시스템에 없음, 확인 필요
   },
   text: {
     base: '#383838',
@@ -25,7 +26,8 @@ export const colors = {
     strong: '#1A1C1C', // 조건 입력 제목·입력값
     label: '#354153', // 입력 라벨, 시트·알림 제목
     emphasis: '#0F172A', // 인원 숫자
-    faint: '#B4BBCB', // 공지 날짜 (디자인 시스템에 없음, 확인 필요)
+    faint: '#B4BBCB', // 공지 날짜, 챗봇 시각 (디자인 시스템에 없음, 확인 필요)
+    title: '#202020', // 챗봇 소개 카드 제목 (디자인 시스템에 없음, 확인 필요)
     // 아래 값도 디자인 시스템에 없음, 확인 필요 (여러 화면의 Figma에 반복해 쓰인 값)
     heading: '#1F242E', // 헤더·로그인 제목, 지도 요약 제목
     secondary: '#475569', // 분류 태그, 시간대, 언어 버튼
