@@ -116,19 +116,18 @@ test('질문 → 답변·카드·추천 질문 → 일정에 추가 → 추천 �
       '덕수궁을 추천해요.',
       '덕수궁',
       '익선동에서 도보 12분',
-      '2일차 일정에 바로 추가',
+      '2일차 일정에 추가',
       '교통비는 얼마야?',
-      '한국관광공사 이미지를 사용하였습니다.',
     ]),
   );
 
   fetchMock.mockResolvedValueOnce(json(200, { dayNumber: 2 }));
-  await press('2일차 일정에 바로 추가');
+  await press('2일차 일정에 추가');
   expect(fetchMock.mock.calls[1][0]).toMatch(
     /\/api\/trips\/7\/days\/2\/items$/,
   );
   expect(texts()).toContain('2일차에 추가됨');
-  expect(texts()).not.toContain('2일차 일정에 바로 추가');
+  expect(texts()).not.toContain('2일차 일정에 추가');
   // 계획 확인·지도 탭이 다시 받도록 일자 목록이 새 배열로 바뀐다
   expect(setTrip.mock.calls[0][0].days).toEqual(days);
   expect(setTrip.mock.calls[0][0].days).not.toBe(days);
@@ -160,10 +159,10 @@ test('다른 일자에 이미 있으면 문구만 남고 추가 버튼이 사라
   fetchMock.mockResolvedValueOnce(json(200, answer));
   await ask('점심 추천');
   fetchMock.mockResolvedValueOnce(json(409, { code: 'PLACE_ALREADY_IN_TRIP' }));
-  await press('2일차 일정에 바로 추가');
+  await press('2일차 일정에 추가');
 
   expect(texts()).toContain('다른 일자 일정에 이미 있는 장소예요.');
-  expect(texts()).not.toContain('2일차 일정에 바로 추가');
+  expect(texts()).not.toContain('2일차 일정에 추가');
   expect(setTrip).not.toHaveBeenCalled();
 });
 

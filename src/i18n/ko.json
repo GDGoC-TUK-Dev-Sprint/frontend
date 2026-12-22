@@ -415,7 +415,7 @@
     "walkFrom": "{{label}}에서 도보 {{minutes}}분",
     "distanceFrom": "{{label}}에서 {{distance}}",
     "detail": "상세 보기",
-    "addToDay": "{{day}}일차 일정에 바로 추가",
+    "addToDay": "{{day}}일차 일정에 추가",
     "adding": "추가하는 중…",
     "inTrip": "{{day}}일차 일정에 있음",
     "added": "{{day}}일차에 추가됨",

@@ -13,7 +13,6 @@ import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RecommendedPlace } from '../api/chat';
 import { categoryLabel, toPhoto } from '../api/trips';
-import ImageCredit from '../components/ImageCredit';
 import type { MainTabParamList } from '../navigation/MainTabs';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { colors, spacing } from '../theme/tokens';
@@ -37,7 +36,6 @@ export default function ChatbotScreen({ navigation }: Props) {
   const { entries, sending, adds, suggested, send, retry, add } = useChat();
   const waiting = sending.status === 'sending';
   const failedCode = sending.status === 'failed' ? sending.code : undefined;
-  const hasPlaces = entries.some(e => e.kind === 'bot' && e.places.length > 0);
 
   // 새 질문·답변이 오면 목록 끝으로 간다. 내용이 그려져 높이가 바뀐 뒤에 움직인다
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -130,8 +128,6 @@ export default function ChatbotScreen({ navigation }: Props) {
             ),
           )}
           {waiting && <BotAnswer />}
-          {/* R-C52 출처 표시 (화면에 한 줄) */}
-          {hasPlaces && <ImageCredit align="right" />}
           {suggested.length > 0 && (
             <SuggestedQuestions
               questions={suggested}
