@@ -144,7 +144,7 @@ export default function RouteScreen({ navigation }: Props) {
           />
           <Button
             label={t('plan.addPlace')}
-            onPress={() => navigation.navigate('PlaceSelect')}
+            onPress={() => navigation.popTo('PlaceSelect')}
             variant="outline"
             size="medium"
             icon={CalendarIcon}

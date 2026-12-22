@@ -8,15 +8,3 @@ const SEND_ERRORS = {
 
 export const sendErrorKey = (code: string) =>
   SEND_ERRORS[code as keyof typeof SEND_ERRORS] ?? 'chatbot.sendError.unknown';
-
-const ADD_ERRORS = {
-  NETWORK: 'chatbot.addError.network',
-  PLACE_ALREADY_IN_TRIP: 'chatbot.addError.alreadyInTrip',
-  TRIP_COMPLETED: 'chatbot.addError.tripCompleted',
-  DAY_PASSED: 'chatbot.addError.dayPassed',
-  DAY_FULL: 'chatbot.addError.dayFull',
-  PLACE_NOT_SELECTABLE: 'chatbot.addError.notSelectable',
-} as const;
-
-export const addErrorKey = (code: string) =>
-  ADD_ERRORS[code as keyof typeof ADD_ERRORS] ?? 'chatbot.addError.unknown';

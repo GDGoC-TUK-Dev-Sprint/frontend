@@ -9,6 +9,12 @@ import type { Candidate, Trip } from '../../mocks';
 export const PAGE_SIZE = 5; // spec F2-11, 서버 기본값과 같다
 const SEARCH_DELAY_MS = 300;
 
+// 담은 장소. 목록에서도 챗봇 추천에서도 담는다
+export type PickedPlace = Pick<
+  Candidate,
+  'placeId' | 'name' | 'category' | 'photo'
+>;
+
 // 02c 장소 선택의 후보 목록(GET /api/trips/{tripId}/candidates)과 담은 장소
 // 검색어·카테고리·페이지가 바뀌면 다시 받고, 여행 조건이 바뀌면 담은 장소를 비운다
 export function useCandidates(trip: Trip | null) {
@@ -18,8 +24,8 @@ export function useCandidates(trip: Trip | null) {
   const [result, setResult] = useState<CandidatePage>();
   const [loadFailed, setLoadFailed] = useState(false);
   // 담은 장소. 저장 API 없이 동선 만들기 요청에 담아 보낸다 (F2-12). 동선에 이미 들어간 장소(inTrip)는 처음에 담아 둔다
-  const [picked, setPicked] = useState<Candidate[]>([]);
-  const [seen, setSeen] = useState<string[]>([]); // 이미 담아 본 inTrip 장소 (빼면 다시 담지 않는다)
+  const [picked, setPicked] = useState<PickedPlace[]>([]);
+  const [seen, setSeen] = useState<string[]>([]); // 담거나 빼 본 장소. 동선에 있어도 다시 담지 않는다
   const tripId = trip?.tripId;
 
   // 조건을 바꾸면 후보가 달라지고 서버가 동선을 지운다. 담은 장소를 비우고 첫 페이지부터 다시 받는다
@@ -62,7 +68,11 @@ export function useCandidates(trip: Trip | null) {
               .filter(c => !seen.includes(c.placeId));
             if (inTrip.length) {
               setSeen(prev => [...prev, ...inTrip.map(c => c.placeId)]);
-              setPicked(prev => [...prev, ...inTrip]);
+              // 응답을 기다리는 동안 챗봇에서 담은 장소는 겹치지 않게 뺀다
+              setPicked(prev => [
+                ...prev,
+                ...inTrip.filter(c => !prev.some(p => p.placeId === c.placeId)),
+              ]);
             }
           })
           .catch(() => !stale && setLoadFailed(true));
@@ -80,6 +90,7 @@ export function useCandidates(trip: Trip | null) {
   const isPicked = (placeId: string) => picked.some(p => p.placeId === placeId);
 
   return {
+    conditionKey,
     query,
     // 검색어·카테고리가 바뀌면 첫 페이지부터
     search: (text: string) => {
@@ -99,11 +110,13 @@ export function useCandidates(trip: Trip | null) {
     loadFailed,
     picked,
     isPicked,
-    togglePick: (place: Candidate) =>
+    togglePick: (place: PickedPlace) => {
+      setSeen(prev => [...prev, place.placeId]);
       setPicked(prev =>
-        isPicked(place.placeId)
+        prev.some(p => p.placeId === place.placeId)
           ? prev.filter(p => p.placeId !== place.placeId)
           : [...prev, place],
-      ),
+      );
+    },
   };
 }

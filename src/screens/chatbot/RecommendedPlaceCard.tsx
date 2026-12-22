@@ -1,16 +1,14 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import CalendarIcon from '../../assets/icons/calendar.svg';
 import CheckIcon from '../../assets/icons/check.svg';
 import PinIcon from '../../assets/icons/pin-drop.svg';
+import PlusIcon from '../../assets/icons/plus.svg';
 import WalkIcon from '../../assets/icons/walk.svg';
 import Button from '../../components/Button';
 import type { RecommendedPlace } from '../../api/chat';
 import { categoryLabel } from '../../api/trips';
 import { colors, radius, shadow, typography } from '../../theme/tokens';
-import { addErrorKey } from './errorText';
-import type { AddView } from './useChat';
 
 const distanceText = (m: number) =>
   m < 1000 ? `${m}m` : `${(m / 1000).toFixed(1)}km`;
@@ -18,25 +16,17 @@ const distanceText = (m: number) =>
 // Figma 「05 챗봇」 추천 장소 카드(이미지 없는 버전). 평점·가격대·예약·대기시간은 출처가 없어 두지 않는다
 export default function RecommendedPlaceCard({
   item,
-  add,
+  pick,
   onDetail,
-  onAdd,
 }: {
   item: RecommendedPlace;
-  add: AddView;
+  // 장소 선택에서만 준다. 없으면 담기 버튼 대신 일정에 있는 일자를 보인다
+  pick?: { added: boolean; onToggle: () => void };
   onDetail: () => void;
-  onAdd: () => void;
 }) {
   const { t } = useTranslation();
   const { place, reference } = item;
   const [firstTag, ...moreTags] = item.tags;
-
-  const errorCode =
-    add.kind === 'button'
-      ? add.errorCode
-      : add.kind === 'blocked'
-      ? add.code
-      : undefined;
 
   return (
     <View style={styles.card}>
@@ -82,37 +72,26 @@ export default function RecommendedPlaceCard({
           size="compact"
           style={styles.detail}
         />
-        {add.kind === 'button' && (
+        {pick && (
           <Button
-            label={
-              add.busy
-                ? t('chatbot.adding')
-                : t('chatbot.addToDay', { day: add.dayNumber })
-            }
-            onPress={onAdd}
-            disabled={add.busy}
+            label={t(pick.added ? 'placeSelect.added' : 'placeSelect.add')}
+            onPress={pick.onToggle}
+            variant={pick.added ? 'primary' : 'tonal'}
             size="compact"
-            style={styles.add}
-            icon={CalendarIcon}
+            style={styles.action}
+            icon={pick.added ? CheckIcon : PlusIcon}
             iconPosition="left"
           />
         )}
-        {(add.kind === 'inTrip' || add.kind === 'added') && (
-          <View style={[styles.add, styles.done]}>
+        {!pick && item.inTrip && (
+          <View style={[styles.action, styles.done]}>
             <CheckIcon width={20} height={20} color={colors.brand.primary} />
             <Text style={[typography.bodyStrong, styles.doneText]}>
-              {add.kind === 'inTrip'
-                ? t('chatbot.inTrip', { day: add.dayNumber })
-                : t('chatbot.added', { day: add.dayNumber })}
+              {t('chatbot.inTrip', { day: item.inTrip.dayNumber })}
             </Text>
           </View>
         )}
       </View>
-      {errorCode && (
-        <Text style={[typography.bodySubtle, styles.error]}>
-          {t(addErrorKey(errorCode))}
-        </Text>
-      )}
     </View>
   );
 }
@@ -159,7 +138,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 8, marginTop: 18 },
   detail: { flex: 1 },
   // 시안(폭 390)에서는 반반이다. 좁은 화면에서 글자가 줄바꿈되지 않게 내용만큼 넓어진다
-  add: { minWidth: '49%', maxWidth: '70%' },
+  action: { minWidth: '49%', maxWidth: '70%' },
   done: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -171,5 +150,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brand.surfaceSubtle,
   },
   doneText: { flexShrink: 1, color: colors.brand.primary },
-  error: { marginTop: 10, color: colors.text.negative },
 });

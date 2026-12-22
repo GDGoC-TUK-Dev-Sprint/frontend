@@ -266,20 +266,6 @@ export function deleteTripItem(tripId: number, itemId: number) {
   );
 }
 
-// 챗봇 추천 장소를 그 일자에 넣는다. 어디에 넣을지는 서버가 정한다. 같은 일자에 이미 있으면 그대로 200
-// 409: TRIP_COMPLETED · DAY_PASSED · DAY_FULL · PLACE_ALREADY_IN_TRIP(다른 일자에 있음), 400 PLACE_NOT_SELECTABLE
-export function addTripItem(
-  tripId: number,
-  dayNumber: number,
-  placeId: number,
-) {
-  return request<TripDayResponse>(
-    'POST',
-    `/api/trips/${tripId}/days/${dayNumber}/items`,
-    { body: { placeId } },
-  );
-}
-
 // ── 04 예상 경비 ──
 
 // 금액은 모두 범위다. 숙박·항공은 들어 있지 않다. 1인(perPerson)과 인원 합계(total)가 같은 구조로 둘 다 온다

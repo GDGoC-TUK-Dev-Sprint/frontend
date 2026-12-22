@@ -1,8 +1,6 @@
 import { sendChatMessage, type RecommendedPlace } from '../api/chat';
 import { ApiError, setSession } from '../api/client';
-import { addTripItem } from '../api/trips';
 import {
-  addView,
   chatReducer,
   initialChatState,
   suggestedQuestions,
@@ -23,26 +21,6 @@ globalThis.fetch = fetchMock;
 beforeEach(() => {
   fetchMock.mockReset();
   setSession({ accessToken: 'access', refreshToken: 'refresh' });
-});
-
-const recommended = (
-  over: Partial<RecommendedPlace> = {},
-): RecommendedPlace => ({
-  place: {
-    placeId: 1273,
-    name: '덕수궁',
-    nameKo: '덕수궁',
-    category: { code: 'HS', name: '역사관광' },
-    classification: { code: 'HS010100', name: '고궁' },
-    image: null,
-    location: { lat: 37.565, lng: 126.976 },
-  },
-  summary: '도심 속 고궁',
-  tags: ['고즈넉한'],
-  reference: null,
-  inTrip: null,
-  addTo: { dayNumber: 2 },
-  ...over,
 });
 
 const answer = (questions: string[], places: RecommendedPlace[] = []) => ({
@@ -131,60 +109,6 @@ describe('질문 보내기', () => {
   });
 });
 
-describe('일정에 추가', () => {
-  const place = recommended();
-  const adds = (actions: ChatAction[]) => run(actions).adds[1273];
-
-  test('넣을 일자가 없으면 버튼이 없고, 이미 일정에 있으면 그 일자를 보인다', () => {
-    expect(addView(recommended({ addTo: null }))).toEqual({ kind: 'none' });
-    expect(
-      addView(recommended({ addTo: null, inTrip: { dayNumber: 1 } })),
-    ).toEqual({ kind: 'inTrip', dayNumber: 1 });
-  });
-
-  test('누르면 잠기고, 성공하면 추가됨으로 바뀌어 다시 누를 수 없다', () => {
-    expect(addView(place)).toEqual({
-      kind: 'button',
-      dayNumber: 2,
-      busy: false,
-    });
-    const adding = adds([{ type: 'addStarted', placeId: 1273 }]);
-    expect(addView(place, adding)).toMatchObject({
-      kind: 'button',
-      busy: true,
-    });
-
-    const added = adds([
-      { type: 'addStarted', placeId: 1273 },
-      { type: 'added', placeId: 1273, dayNumber: 2 },
-    ]);
-    expect(addView(place, added)).toEqual({ kind: 'added', dayNumber: 2 });
-  });
-
-  test('통신 오류는 문구와 함께 다시 누를 수 있다', () => {
-    const failed = adds([
-      { type: 'addStarted', placeId: 1273 },
-      { type: 'addFailed', placeId: 1273, code: 'NETWORK' },
-    ]);
-    expect(addView(place, failed)).toEqual({
-      kind: 'button',
-      dayNumber: 2,
-      busy: false,
-      errorCode: 'NETWORK',
-    });
-  });
-
-  test.each([
-    'PLACE_ALREADY_IN_TRIP',
-    'TRIP_COMPLETED',
-    'DAY_PASSED',
-    'DAY_FULL',
-  ])('%s는 다시 눌러도 같아 버튼 없이 문구만 보인다', code => {
-    const failed = adds([{ type: 'addFailed', placeId: 1273, code }]);
-    expect(addView(place, failed)).toEqual({ kind: 'blocked', code });
-  });
-});
-
 describe('요청 모양', () => {
   const lastCall = () => {
     const [url, init] = fetchMock.mock.calls[0];
@@ -244,16 +168,6 @@ describe('요청 모양', () => {
     fetchMock.mockResolvedValueOnce(json(503, { code: 'LLM_UNAVAILABLE' }));
     await expect(sendChatMessage({ message: '안녕' })).rejects.toMatchObject({
       code: 'LLM_UNAVAILABLE',
-    });
-  });
-
-  test('일정에 추가: 그 일자에 장소 ID만 보낸다', async () => {
-    fetchMock.mockResolvedValue(json(200, { dayNumber: 2 }));
-    await addTripItem(7, 2, 1273);
-    expect(lastCall()).toEqual({
-      url: expect.stringMatching(/\/api\/trips\/7\/days\/2\/items$/),
-      method: 'POST',
-      body: { placeId: 1273 },
     });
   });
 });

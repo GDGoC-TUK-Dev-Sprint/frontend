@@ -21,8 +21,6 @@ export type RecommendedPlace = {
     walkMinutes: number | null; // 걷기에 멀면 null (거리만 보인다)
   } | null;
   inTrip: { dayNumber: number } | null; // 이미 내 일정에 있으면 그 일자
-  // 바로 추가할 일자. 이미 일정에 있거나, 동선을 만들기 전이거나, 넣을 일자가 없으면 null
-  addTo: { dayNumber: number } | null;
 };
 
 export type ChatMessageResponse = {
