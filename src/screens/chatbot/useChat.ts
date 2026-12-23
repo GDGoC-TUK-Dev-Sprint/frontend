@@ -96,7 +96,6 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       };
     }
     case 'reset':
-      // 기다리던 답은 sending이 아니라서 버려진다
       return initialChatState;
   }
 }
@@ -120,7 +119,11 @@ export function useChat() {
   const tripId = trip?.tripId;
   // 화면이 다시 그려지기 전에 두 번 눌러도 질문을 한 번만 보낸다
   const waiting = useRef(false);
+  // 마지막 요청 번호. 대화를 비운 뒤 늦게 온 답이 새 질문에 붙지 않게 한다
+  const latest = useRef(0);
   const post = async (text: string) => {
+    const id = ++latest.current;
+    const stale = () => id !== latest.current;
     waiting.current = true;
     try {
       const response = await sendChatMessage({
@@ -128,11 +131,11 @@ export function useChat() {
         tripId,
         message: text,
       });
-      dispatch({ type: 'answered', id: nextId(), response });
+      if (!stale()) dispatch({ type: 'answered', id: nextId(), response });
     } catch (e) {
-      dispatch({ type: 'sendFailed', code: errorCode(e) });
+      if (!stale()) dispatch({ type: 'sendFailed', code: errorCode(e) });
     } finally {
-      waiting.current = false;
+      if (!stale()) waiting.current = false;
     }
   };
 
@@ -154,7 +157,12 @@ export function useChat() {
     post(state.sending.text);
   };
 
-  const reset = useCallback(() => dispatch({ type: 'reset' }), []);
+  // 답을 기다리는 중이어도 바로 새 질문을 보낼 수 있다
+  const reset = useCallback(() => {
+    latest.current++;
+    waiting.current = false;
+    dispatch({ type: 'reset' });
+  }, []);
 
   return {
     entries: state.entries,

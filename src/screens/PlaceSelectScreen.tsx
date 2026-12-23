@@ -36,6 +36,7 @@ export default function PlaceSelectScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { trip, setTrip } = useTrip();
+  const focused = useIsFocused();
   const {
     conditionKey,
     query,
@@ -51,7 +52,10 @@ export default function PlaceSelectScreen({ navigation }: Props) {
     picked,
     isPicked,
     togglePick,
-  } = useCandidates(trip);
+    routeSync,
+    syncRoute,
+    routeCreated,
+  } = useCandidates(trip, focused);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // 시트를 닫아도 대화가 남게 화면이 들고 있는다
@@ -60,7 +64,6 @@ export default function PlaceSelectScreen({ navigation }: Props) {
   const { reset } = chat;
   useEffect(() => reset(), [conditionKey, reset]);
   const [sheet, setSheet] = useState<'chat' | 'picked' | null>(null);
-  const focused = useIsFocused();
   const tripId = trip?.tripId;
 
   if (!trip || !tripId) {
@@ -90,6 +93,8 @@ export default function PlaceSelectScreen({ navigation }: Props) {
         tripId,
         picked.map(p => Number(p.placeId)),
       );
+      const left = res.unscheduled.map(u => String(u.place.placeId));
+      routeCreated(picked.map(p => p.placeId).filter(id => !left.includes(id)));
       setTrip({
         ...trip,
         title: res.trip.title ?? trip.title,
@@ -279,14 +284,24 @@ export default function PlaceSelectScreen({ navigation }: Props) {
           />
         </View>
         {submitError && <Text style={styles.error}>{submitError}</Text>}
-        <Button
-          label={t('placeSelect.makeRoute', { count: picked.length })}
-          onPress={makeRoute}
-          disabled={picked.length === 0 || submitting}
-          icon={ArrowForwardIcon}
-          iconSize={12}
-          shadow={picked.length > 0}
-        />
+        {routeSync === 'failed' ? (
+          // 만들어 둔 동선을 못 받은 채 다시 만들면 거기 있던 장소가 빠진다
+          <>
+            <Text style={styles.error}>{t('auth.networkError')}</Text>
+            <Button label={t('common.retry')} onPress={() => syncRoute()} />
+          </>
+        ) : (
+          <Button
+            label={t('placeSelect.makeRoute', { count: picked.length })}
+            onPress={makeRoute}
+            disabled={
+              picked.length === 0 || submitting || routeSync === 'loading'
+            }
+            icon={ArrowForwardIcon}
+            iconSize={12}
+            shadow={picked.length > 0}
+          />
+        )}
       </View>
 
       <ChatSheet
