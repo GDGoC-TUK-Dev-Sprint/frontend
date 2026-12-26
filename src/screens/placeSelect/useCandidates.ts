@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getPlaceDetail } from '../../api/places';
 import {
   categoryLabel,
   getCandidates,
@@ -19,7 +21,7 @@ export type PickedPlace = Pick<
 >;
 
 // 02c 장소 선택의 후보 목록(GET /api/trips/{tripId}/candidates)과 담은 장소
-// 검색어·카테고리·페이지가 바뀌면 다시 받고, 여행 조건이 바뀌면 담은 장소를 비운다
+// 검색어·카테고리·페이지·언어가 바뀌면 다시 받고, 여행 조건이 바뀌면 담은 장소를 비운다
 export function useCandidates(trip: Trip | null, focused: boolean) {
   const [query, setQuery] = useState('');
   const [themeCode, setThemeCode] = useState<string>(); // 없으면 전체
@@ -29,11 +31,13 @@ export function useCandidates(trip: Trip | null, focused: boolean) {
   // 담은 장소. 저장 API 없이 동선 만들기 요청에 담아 보낸다 (F2-12)
   const [picked, setPicked] = useState<PickedPlace[]>([]);
   const tripId = trip?.tripId;
+  const { i18n } = useTranslation();
+  const language = i18n.language;
 
   // 조건을 바꾸면 후보가 달라지고 서버가 동선을 지운다. 담은 장소를 비우고 첫 페이지부터 다시 받는다
   const conditionKey = trip
     ? [
-        trip.stayName,
+        trip.stayKey,
         trip.startDate,
         trip.endDate,
         trip.travelers,
@@ -72,7 +76,33 @@ export function useCandidates(trip: Trip | null, focused: boolean) {
       stale = true;
       clearTimeout(timer);
     };
-  }, [tripId, query, themeCode, page, conditionKey]);
+  }, [tripId, query, themeCode, page, conditionKey, language]);
+
+  // 담은 장소는 담을 때 받은 이름을 들고 있다. 언어를 바꾸면 이름만 새 언어로 바꾼다 (못 받으면 그대로 둔다)
+  const pickedLanguage = useRef(language);
+  useEffect(() => {
+    if (pickedLanguage.current === language) return;
+    pickedLanguage.current = language;
+    let stale = false;
+    Promise.all(picked.map(p => getPlaceDetail(p.placeId)))
+      .then(places => {
+        if (stale) return;
+        setPicked(prev =>
+          prev.map(p => {
+            const place = places.find(d => String(d.placeId) === p.placeId);
+            return place
+              ? { ...p, name: place.name, category: categoryLabel(place) }
+              : p;
+          }),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+    // 언어를 바꾼 때의 담은 장소만 바꾼다. 그 뒤에 담은 장소는 이미 새 언어다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
 
   // 화면에 올 때마다 만들어 둔 동선에서 직접 담은 장소를 받아 담은 장소를 맞춘다. 동선에서 뺀 장소는 빼고,
   // 동선에만 있는 장소는 담는다. 여기서 새로 담거나 뺀 것은 그대로 둔다. 맞추기 전에 동선을 만들면 장소가 빠진다

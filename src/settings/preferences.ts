@@ -24,9 +24,10 @@ export function useCurrency() {
 }
 
 export async function applyPreferences(language: Language, next: Currency) {
+  // 둘 다 바꾼 뒤에 알린다. 통화를 먼저 알리면 이전 언어로 다시 받는다
   currency = next;
-  listeners.forEach(listener => listener());
   await i18n.changeLanguage(language);
+  listeners.forEach(listener => listener());
   await Keychain.setGenericPassword(
     'settings',
     JSON.stringify({ language, currency }),

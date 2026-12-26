@@ -98,6 +98,7 @@ export default function PlaceSelectScreen({ navigation }: Props) {
       setTrip({
         ...trip,
         title: res.trip.title ?? trip.title,
+        titleEdited: !res.trip.title && trip.titleEdited,
         days: res.days.map(({ dayNumber, date }) => ({ dayNumber, date })),
         route: {
           thumbnail: picked[0]?.photo?.source,

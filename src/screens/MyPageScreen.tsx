@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../api/client';
@@ -29,7 +29,7 @@ import { colors, fontFamily, spacing, typography } from '../theme/tokens';
 // TODO: 찜 "전체보기"는 이동할 화면이 시안에 없어 넣지 않았다. 지출 리포트 카드는 끝나지 않은 확정 여행이 있을 때만 보인다
 // 이전 여행(GET /api/trips?period=PAST)을 누르면 지출 입력, 이미 입력했으면 리포트로 간다
 export default function MyPageScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { profile, signOut } = useAuth();
   const currency = useCurrency();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -55,7 +55,11 @@ export default function MyPageScreen() {
   }, []);
 
   // 탭을 다시 열 때마다 받는다 (지출을 저장하면 리포트로, 찜을 바꾸면 목록이 바뀐다)
-  useEffect(() => navigation.addListener('focus', load), [navigation, load]);
+  // 이 화면에서 언어를 바꿔도 이름을 새 언어로 다시 받는다
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (focused) load();
+  }, [focused, load, i18n.language]);
 
   // 하트를 누르면 화면에서 먼저 빼고, 실패하면 다시 받는다 (F12-3)
   const unfavorite = (placeId: number) => {

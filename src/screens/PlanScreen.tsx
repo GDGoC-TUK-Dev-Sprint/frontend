@@ -65,7 +65,9 @@ export default function PlanScreen({ navigation }: Props) {
   // TODO: 이름 변경 API가 spec §9에 없다. PUT /api/trips/{tripId}(API 19)에 title을 넣을지 백엔드 확인 필요
   const saveTitle = (text: string) => {
     const title = text.trim();
-    if (title) setTrip({ ...trip, title });
+    if (title && title !== trip.title) {
+      setTrip({ ...trip, title, titleEdited: true });
+    }
     setEditingTitle(false);
   };
 
