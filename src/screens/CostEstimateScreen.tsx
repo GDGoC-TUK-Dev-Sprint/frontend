@@ -33,7 +33,7 @@ type Basis = 'perPerson' | 'total';
 // 시안은 단일 금액·숙박 항목이 있지만 팀 결정대로 범위로 보여주고 숙박은 넣지 않는다 (spec §0)
 // 카드별 구역은 screens/costEstimate/에 있다
 export default function CostEstimateScreen({ navigation }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { trip } = useTrip();
   const [estimate, setEstimate] = useState<CostEstimate>();
@@ -51,8 +51,8 @@ export default function CostEstimateScreen({ navigation }: Props) {
       .then(setEstimate)
       .catch(() => setFailed(true));
   }, [tripId]);
-  // 표시 통화를 바꾸면 금액을 새 통화로 다시 받는다
-  useEffect(load, [load, displayCurrency]);
+  // 표시 통화나 언어를 바꾸면 금액·안내 문구를 다시 받는다
+  useEffect(load, [load, displayCurrency, i18n.language]);
 
   if (!trip || !tripId) {
     return <StateView type="empty" message={t('placeSelect.noTrip')} />;

@@ -52,6 +52,12 @@ export const summaryToTrip = (t: TFunction, summary: TripSummary): Trip => ({
     summary.stay.type === 'AREA'
       ? t('condition.areaCenter', { area: summary.stay.name })
       : summary.stay.name,
+  stayKey: [
+    summary.stay.type,
+    summary.stay.placeId ??
+      summary.stay.areaCode ??
+      `${summary.stay.location.lat},${summary.stay.location.lng}`,
+  ].join(':'),
   budgetPerPerson: summary.budgetPerPerson?.amount,
   themes: summary.categories,
 });
@@ -153,8 +159,21 @@ export function useTripCondition() {
     setThemeCodes(summary.categories.map(c => c.code));
   };
 
+  // 언어를 바꿔 선택지를 다시 받으면 고른 국적·지역 이름도 새 언어로 바꾼다. 고른 값은 그대로다
+  const relabel = (nationalities: Code[], areas: Area[]) => {
+    setCountry(
+      prev => prev && (nationalities.find(c => c.code === prev.code) ?? prev),
+    );
+    setStay(prev => {
+      if (prev?.kind !== 'area') return prev;
+      const area = areas.find(a => a.code === prev.area.code);
+      return area ? { kind: 'area', area } : prev;
+    });
+  };
+
   return {
     fill,
+    relabel,
     country,
     stay,
     dates,

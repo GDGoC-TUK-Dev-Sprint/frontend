@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getTripDay, toTripDay, type TripDayResponse } from '../api/trips';
 import type { Trip, TripDay } from '../mocks';
 import { useCurrency } from '../settings/preferences';
@@ -14,6 +15,7 @@ export function useTripDay(trip: Trip | null) {
   const [failed, setFailed] = useState(false);
   const tripId = trip?.tripId;
   const displayCurrency = useCurrency();
+  const { i18n } = useTranslation();
 
   const load = useCallback(() => {
     if (!tripId) return;
@@ -28,8 +30,8 @@ export function useTripDay(trip: Trip | null) {
     // routeDays는 동선을 다시 만들었다는 신호로만 쓴다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tripId, dayNumber, routeDays]);
-  // 표시 통화를 바꾸면 금액을 새 통화로 다시 받는다
-  useEffect(load, [load, displayCurrency]);
+  // 표시 통화나 언어를 바꾸면 금액·이름을 다시 받는다
+  useEffect(load, [load, displayCurrency, i18n.language]);
 
   // 다른 일차를 보던 화면이 바뀐 일차 응답을 받아도 덮어쓰지 않는다
   const apply = useCallback(
