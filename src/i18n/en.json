@@ -1,6 +1,14 @@
 {
   "language": { "current": "English" },
-  "common": { "cancel": "Cancel", "back": "Back", "notifications": "Notifications", "clear": "Clear", "close": "Close", "retry": "Try again", "imageSource": "Images provided by Korea Tourism Organization." },
+  "common": {
+    "cancel": "Cancel",
+    "back": "Back",
+    "notifications": "Notifications",
+    "clear": "Clear",
+    "close": "Close",
+    "retry": "Try again",
+    "imageSource": "Images provided by Korea Tourism Organization."
+  },
   "tabs": {
     "home": "Home",
     "map": "Map",
@@ -120,7 +128,15 @@
     "noClosedDay": "No regular closing day",
     "showRaw": "Show original",
     "hideRaw": "Hide original",
-    "days": {"MON": "Mon", "TUE": "Tue", "WED": "Wed", "THU": "Thu", "FRI": "Fri", "SAT": "Sat", "SUN": "Sun"},
+    "days": {
+      "MON": "Mon",
+      "TUE": "Tue",
+      "WED": "Wed",
+      "THU": "Thu",
+      "FRI": "Fri",
+      "SAT": "Sat",
+      "SUN": "Sun"
+    },
     "free": "Free",
     "photoCount": "{{index}} / {{total}}",
     "rating": "★ {{average}} · {{count}} reviews",
@@ -191,7 +207,15 @@
     "reasonTheme": "{{name}}",
     "reasonNearStay": "Near your stay",
     "tooMany": "You can add up to {{perDay}} places a day. Remove some places.",
-    "unscheduled": "Couldn't fit into the route: {{names}}"
+    "unscheduled": "Couldn't fit into the route: {{names}}",
+    "askChatbot": "Ask the chatbot",
+    "chatIntro": "Tell us the mood or type of place you want. You can add the ones you like right here.",
+    "chatStarter1": "Any quiet hanok cafes?",
+    "chatStarter2": "Where can I feel the old Seoul?",
+    "showPicked": "View selected",
+    "pickedTitle": "Selected places",
+    "pickedEmpty": "You haven't added any places yet.",
+    "remove": "Remove"
   },
   "pagination": {
     "first": "First page",
@@ -323,7 +347,13 @@
     "peak": "Highest day",
     "limitationsTitle": "Data limits",
     "sourcesTitle": "Sources",
-    "items": { "FOOD": "Food", "SIGHTSEEING": "Sights & admission", "TRANSPORT": "Transport", "SHOPPING": "Shopping", "OTHER": "Other" },
+    "items": {
+      "FOOD": "Food",
+      "SIGHTSEEING": "Sights & admission",
+      "TRANSPORT": "Transport",
+      "SHOPPING": "Shopping",
+      "OTHER": "Other"
+    },
     "confirm": "Confirm trip with this budget"
   },
   "settings": {
@@ -407,24 +437,12 @@
     "walkFrom": "{{minutes}} min walk from {{label}}",
     "distanceFrom": "{{distance}} from {{label}}",
     "detail": "View details",
-    "addToDay": "Add to Day {{day}}",
-    "adding": "Adding…",
     "inTrip": "In your Day {{day}} plan",
-    "added": "Added to Day {{day}}",
     "sendError": {
       "network": "We couldn't get an answer because of a connection problem.",
       "unavailable": "We can't write an answer right now. Please try again shortly.",
       "limit": "You've used all of today's questions. Please come back tomorrow.",
       "unknown": "We couldn't get an answer. Please try again shortly."
-    },
-    "addError": {
-      "network": "Couldn't add it because of a connection problem. Please try again.",
-      "alreadyInTrip": "This place is already in your plan on another day.",
-      "tripCompleted": "You can't add places to a trip that has ended.",
-      "dayPassed": "You can't add places to a day that has passed.",
-      "dayFull": "You can't add more places to this day.",
-      "notSelectable": "This place can't be added to this day.",
-      "unknown": "Couldn't add it. Please try again shortly."
     }
   }
 }

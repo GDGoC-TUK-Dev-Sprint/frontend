@@ -128,7 +128,15 @@
     "noClosedDay": "정기 휴무 없음",
     "showRaw": "원문 보기",
     "hideRaw": "원문 접기",
-    "days": {"MON": "월", "TUE": "화", "WED": "수", "THU": "목", "FRI": "금", "SAT": "토", "SUN": "일"},
+    "days": {
+      "MON": "월",
+      "TUE": "화",
+      "WED": "수",
+      "THU": "목",
+      "FRI": "금",
+      "SAT": "토",
+      "SUN": "일"
+    },
     "free": "무료",
     "photoCount": "{{index}} / {{total}}",
     "rating": "★ {{average}} · 리뷰 {{count}}개",
@@ -199,7 +207,15 @@
     "reasonTheme": "{{name}} 테마",
     "reasonNearStay": "숙소 가까움",
     "tooMany": "하루 최대 {{perDay}}곳까지 넣을 수 있어요. 담은 장소를 줄여 주세요.",
-    "unscheduled": "동선에 넣지 못한 장소: {{names}}"
+    "unscheduled": "동선에 넣지 못한 장소: {{names}}",
+    "askChatbot": "챗봇에게 묻기",
+    "chatIntro": "찾는 분위기나 종류를 말해 주세요. 마음에 드는 곳은 바로 담을 수 있어요.",
+    "chatStarter1": "조용한 한옥 카페 있어?",
+    "chatStarter2": "옛 서울 분위기를 느낄 수 있는 곳은?",
+    "showPicked": "담은 곳 보기",
+    "pickedTitle": "담은 곳",
+    "pickedEmpty": "아직 담은 곳이 없어요.",
+    "remove": "빼기"
   },
   "pagination": {
     "first": "첫 페이지",
@@ -331,7 +347,13 @@
     "peak": "최대 지출일",
     "limitationsTitle": "데이터 한계",
     "sourcesTitle": "근거 출처",
-    "items": { "FOOD": "식비", "SIGHTSEEING": "관광·입장료", "TRANSPORT": "교통", "SHOPPING": "쇼핑", "OTHER": "기타" },
+    "items": {
+      "FOOD": "식비",
+      "SIGHTSEEING": "관광·입장료",
+      "TRANSPORT": "교통",
+      "SHOPPING": "쇼핑",
+      "OTHER": "기타"
+    },
     "confirm": "이 예산으로 여행 확정하기"
   },
   "settings": {
@@ -415,24 +437,12 @@
     "walkFrom": "{{label}}에서 도보 {{minutes}}분",
     "distanceFrom": "{{label}}에서 {{distance}}",
     "detail": "상세 보기",
-    "addToDay": "{{day}}일차 일정에 추가",
-    "adding": "추가하는 중…",
     "inTrip": "{{day}}일차 일정에 있음",
-    "added": "{{day}}일차에 추가됨",
     "sendError": {
       "network": "연결이 원활하지 않아 답변을 받지 못했어요.",
       "unavailable": "지금은 답변을 만들 수 없어요. 잠시 후 다시 시도해 주세요.",
       "limit": "오늘 보낼 수 있는 질문을 모두 사용했어요. 내일 다시 이용해 주세요.",
       "unknown": "답변을 받지 못했어요. 잠시 후 다시 시도해 주세요."
-    },
-    "addError": {
-      "network": "연결이 원활하지 않아 추가하지 못했어요. 다시 시도해 주세요.",
-      "alreadyInTrip": "다른 일자 일정에 이미 있는 장소예요.",
-      "tripCompleted": "끝난 여행에는 장소를 추가할 수 없어요.",
-      "dayPassed": "지난 일자에는 장소를 추가할 수 없어요.",
-      "dayFull": "이 일자에는 장소를 더 추가할 수 없어요.",
-      "notSelectable": "이 일자에 추가할 수 없는 장소예요.",
-      "unknown": "추가하지 못했어요. 잠시 후 다시 시도해 주세요."
     }
   }
 }

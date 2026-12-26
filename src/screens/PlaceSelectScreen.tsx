@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import Badge from '../components/Badge';
@@ -12,6 +13,7 @@ import StateView from '../components/StateView';
 import TextField from '../components/TextField';
 import ImageCredit from '../components/ImageCredit';
 import ArrowForwardIcon from '../assets/icons/arrow-forward.svg';
+import ChatIcon from '../assets/icons/chat.svg';
 import EffectIcon from '../assets/icons/effect.svg';
 import WarningIcon from '../assets/icons/warning.svg';
 import { ApiError } from '../api/client';
@@ -20,7 +22,11 @@ import type { Candidate } from '../mocks';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { useTrip } from '../trips/TripContext';
 import { colors, shadow, spacing, typography } from '../theme/tokens';
+import { detailParams } from './chatbot/detailParams';
+import { useChat } from './chatbot/useChat';
+import ChatSheet from './placeSelect/ChatSheet';
 import ConditionCard from './placeSelect/ConditionCard';
+import PickedSheet from './placeSelect/PickedSheet';
 import { PAGE_SIZE, useCandidates } from './placeSelect/useCandidates';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PlaceSelect'>;
@@ -30,7 +36,9 @@ export default function PlaceSelectScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { trip, setTrip } = useTrip();
+  const focused = useIsFocused();
   const {
+    conditionKey,
     query,
     search,
     themeCode,
@@ -44,9 +52,18 @@ export default function PlaceSelectScreen({ navigation }: Props) {
     picked,
     isPicked,
     togglePick,
-  } = useCandidates(trip);
+    routeSync,
+    syncRoute,
+    routeCreated,
+  } = useCandidates(trip, focused);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // 시트를 닫아도 대화가 남게 화면이 들고 있는다
+  const chat = useChat();
+  // 조건이 바뀌면 담은 장소처럼 대화도 비운다. 옛 기간에만 여는 행사를 담지 않게
+  const { reset } = chat;
+  useEffect(() => reset(), [conditionKey, reset]);
+  const [sheet, setSheet] = useState<'chat' | 'picked' | null>(null);
   const tripId = trip?.tripId;
 
   if (!trip || !tripId) {
@@ -76,6 +93,8 @@ export default function PlaceSelectScreen({ navigation }: Props) {
         tripId,
         picked.map(p => Number(p.placeId)),
       );
+      const left = res.unscheduled.map(u => String(u.place.placeId));
+      routeCreated(picked.map(p => p.placeId).filter(id => !left.includes(id)));
       setTrip({
         ...trip,
         title: res.trip.title ?? trip.title,
@@ -109,114 +128,126 @@ export default function PlaceSelectScreen({ navigation }: Props) {
 
   return (
     <View style={styles.screen}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.intro}>
-          <Badge
-            label={t('placeSelect.badge')}
-            tone="highlight"
-            icon={EffectIcon}
-          />
-          <Text style={styles.heading}>{t('placeSelect.title')}</Text>
-          <Text style={[typography.bodySubtle, { color: colors.text.muted }]}>
-            {t('placeSelect.description')}
-          </Text>
-        </View>
-
-        {/* 「변경」: 지금 조건으로 채운 조건 입력을 열고 같은 여행을 고친다 (PUT /api/trips/{tripId}) */}
-        <ConditionCard
-          trip={trip}
-          themes={themes}
-          onChange={() => navigation.navigate('TripCondition', { tripId })}
-        />
-
-        <View style={styles.filters}>
-          <TextField
-            value={query}
-            onChangeText={search}
-            placeholder={t('placeSelect.searchPlaceholder')}
-            clearLabel={t('common.clear')}
-            search
-            returnKeyType="search"
-          />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chips}
-          >
-            <Chip
-              label={t('placeSelect.all')}
-              selected={!themeCode}
-              onPress={() => selectTheme(undefined)}
+      <View style={styles.body}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.intro}>
+            <Badge
+              label={t('placeSelect.badge')}
+              tone="highlight"
+              icon={EffectIcon}
             />
-            {themes.map(theme => (
+            <Text style={styles.heading}>{t('placeSelect.title')}</Text>
+            <Text style={[typography.bodySubtle, { color: colors.text.muted }]}>
+              {t('placeSelect.description')}
+            </Text>
+          </View>
+
+          {/* 「변경」: 지금 조건으로 채운 조건 입력을 열고 같은 여행을 고친다 (PUT /api/trips/{tripId}) */}
+          <ConditionCard
+            trip={trip}
+            themes={themes}
+            onChange={() => navigation.navigate('TripCondition', { tripId })}
+          />
+
+          <View style={styles.filters}>
+            <TextField
+              value={query}
+              onChangeText={search}
+              placeholder={t('placeSelect.searchPlaceholder')}
+              clearLabel={t('common.clear')}
+              search
+              returnKeyType="search"
+            />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chips}
+            >
               <Chip
-                key={theme.code}
-                label={theme.name}
-                selected={themeCode === theme.code}
-                onPress={() => selectTheme(theme.code)}
+                label={t('placeSelect.all')}
+                selected={!themeCode}
+                onPress={() => selectTheme(undefined)}
               />
-            ))}
-          </ScrollView>
-        </View>
+              {themes.map(theme => (
+                <Chip
+                  key={theme.code}
+                  label={theme.name}
+                  selected={themeCode === theme.code}
+                  onPress={() => selectTheme(theme.code)}
+                />
+              ))}
+            </ScrollView>
+          </View>
 
-        <View style={styles.info}>
-          <WarningIcon width={20} height={20} color={colors.text.info} />
-          <Text style={styles.infoText}>
-            {t('placeSelect.recommendInfo', {
-              days: guide?.days ?? trip.days?.length ?? 0,
-              ...range,
-              perDay: guide?.maxPerDay ?? 0,
+          <View style={styles.info}>
+            <WarningIcon width={20} height={20} color={colors.text.info} />
+            <Text style={styles.infoText}>
+              {t('placeSelect.recommendInfo', {
+                days: guide?.days ?? trip.days?.length ?? 0,
+                ...range,
+                perDay: guide?.maxPerDay ?? 0,
+              })}
+            </Text>
+          </View>
+
+          {/* R-C52 출처 표시 */}
+          <ImageCredit align="right" style={styles.credit} />
+
+          <View style={styles.list}>
+            {loadFailed && (
+              <Text style={styles.empty}>{t('auth.networkError')}</Text>
+            )}
+            {!loadFailed && result && pageItems.length === 0 && (
+              <Text style={styles.empty}>{t('placeSelect.empty')}</Text>
+            )}
+            {pageItems.map((place, index) => {
+              const added = isPicked(place.placeId);
+              // 검색 결과는 순위가 없다(rank null). 그때는 목록 순서를 보여준다
+              const rank =
+                result?.items[index]?.rank ??
+                (page - 1) * PAGE_SIZE + index + 1;
+              return (
+                <PlaceCard
+                  key={place.placeId}
+                  rank={rank}
+                  name={place.name}
+                  category={place.category}
+                  distance={t('placeSelect.distance', { km: place.distanceKm })}
+                  reasons={place.reasons.map(code => reasonLabel(code, place))}
+                  image={place.photo?.source}
+                  cropImage={place.photo?.copyright === 'Type1'}
+                  added={added}
+                  addLabel={t('placeSelect.add')}
+                  addedLabel={t('placeSelect.added')}
+                  onToggleAdd={() => togglePick(place)}
+                  onPress={() =>
+                    navigation.navigate('PlaceDetail', {
+                      placeId: place.placeId,
+                      preview: place,
+                    })
+                  }
+                />
+              );
             })}
-          </Text>
-        </View>
+          </View>
 
-        {/* R-C52 출처 표시 */}
-        <ImageCredit align="right" style={styles.credit} />
-
-        <View style={styles.list}>
-          {loadFailed && (
-            <Text style={styles.empty}>{t('auth.networkError')}</Text>
+          {pageItems.length > 0 && (
+            <Pagination page={page} total={totalPages} onChange={setPage} />
           )}
-          {!loadFailed && result && pageItems.length === 0 && (
-            <Text style={styles.empty}>{t('placeSelect.empty')}</Text>
-          )}
-          {pageItems.map((place, index) => {
-            const added = isPicked(place.placeId);
-            // 검색 결과는 순위가 없다(rank null). 그때는 목록 순서를 보여준다
-            const rank =
-              result?.items[index]?.rank ?? (page - 1) * PAGE_SIZE + index + 1;
-            return (
-              <PlaceCard
-                key={place.placeId}
-                rank={rank}
-                name={place.name}
-                category={place.category}
-                distance={t('placeSelect.distance', { km: place.distanceKm })}
-                reasons={place.reasons.map(code => reasonLabel(code, place))}
-                image={place.photo?.source}
-                cropImage={place.photo?.copyright === 'Type1'}
-                added={added}
-                addLabel={t('placeSelect.add')}
-                addedLabel={t('placeSelect.added')}
-                onToggleAdd={() => togglePick(place)}
-                onPress={() =>
-                  navigation.navigate('PlaceDetail', {
-                    placeId: place.placeId,
-                    preview: place,
-                  })
-                }
-              />
-            );
-          })}
-        </View>
-
-        {pageItems.length > 0 && (
-          <Pagination page={page} total={totalPages} onChange={setPage} />
-        )}
-      </ScrollView>
+        </ScrollView>
+        <Button
+          label={t('placeSelect.askChatbot')}
+          onPress={() => setSheet('chat')}
+          size="medium"
+          icon={ChatIcon}
+          iconPosition="left"
+          shadow
+          style={styles.chatButton}
+        />
+      </View>
 
       <View
         style={[
@@ -224,14 +255,22 @@ export default function PlaceSelectScreen({ navigation }: Props) {
           { paddingBottom: Math.max(insets.bottom, spacing.screenPadding) },
         ]}
       >
-        <View style={styles.status}>
+        <Pressable
+          onPress={() => setSheet('picked')}
+          accessibilityRole="button"
+          hitSlop={8}
+          style={styles.status}
+        >
           <Text style={[typography.bodyBase, { color: colors.text.strong }]}>
             {t('placeSelect.selected', { count: picked.length })}
           </Text>
           <Text style={[typography.bodySubtle, { color: colors.text.muted }]}>
             {t('placeSelect.recommendRange', range)}
           </Text>
-        </View>
+          <Text style={[typography.bodySubtle, styles.showPicked]}>
+            {t('placeSelect.showPicked')}
+          </Text>
+        </Pressable>
         <View style={styles.progress}>
           <View
             style={[
@@ -245,15 +284,44 @@ export default function PlaceSelectScreen({ navigation }: Props) {
           />
         </View>
         {submitError && <Text style={styles.error}>{submitError}</Text>}
-        <Button
-          label={t('placeSelect.makeRoute', { count: picked.length })}
-          onPress={makeRoute}
-          disabled={picked.length === 0 || submitting}
-          icon={ArrowForwardIcon}
-          iconSize={12}
-          shadow={picked.length > 0}
-        />
+        {routeSync === 'failed' ? (
+          // 만들어 둔 동선을 못 받은 채 다시 만들면 거기 있던 장소가 빠진다
+          <>
+            <Text style={styles.error}>{t('auth.networkError')}</Text>
+            <Button label={t('common.retry')} onPress={() => syncRoute()} />
+          </>
+        ) : (
+          <Button
+            label={t('placeSelect.makeRoute', { count: picked.length })}
+            onPress={makeRoute}
+            disabled={
+              picked.length === 0 || submitting || routeSync === 'loading'
+            }
+            icon={ArrowForwardIcon}
+            iconSize={12}
+            shadow={picked.length > 0}
+          />
+        )}
       </View>
+
+      <ChatSheet
+        // 장소 상세로 가면 숨고, 돌아오면 보던 대화가 다시 보인다
+        visible={sheet === 'chat' && focused}
+        chat={chat}
+        pickedCount={picked.length}
+        isPicked={isPicked}
+        onToggle={togglePick}
+        onDetail={item =>
+          navigation.navigate('PlaceDetail', detailParams(item))
+        }
+        onClose={() => setSheet(null)}
+      />
+      <PickedSheet
+        visible={sheet === 'picked'}
+        picked={picked}
+        onRemove={togglePick}
+        onClose={() => setSheet(null)}
+      />
     </View>
   );
 }
@@ -261,7 +329,19 @@ export default function PlaceSelectScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   credit: { fontSize: 12 }, // Figma: 이 화면만 12px
   screen: { flex: 1, backgroundColor: colors.surface.base },
-  content: { gap: spacing.sectionGap, padding: spacing.screenPadding },
+  body: { flex: 1 },
+  content: {
+    gap: spacing.sectionGap,
+    padding: spacing.screenPadding,
+    paddingBottom: 74, // 챗봇 버튼이 페이지 바를 가리지 않게
+  },
+  chatButton: {
+    position: 'absolute',
+    right: spacing.screenPadding,
+    bottom: 16,
+    borderRadius: 9999,
+  },
+  showPicked: { marginLeft: 'auto', color: colors.brand.primary },
   intro: { gap: 12 },
   heading: {
     ...typography.titleStrong,

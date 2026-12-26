@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  categoryLabel,
   getCandidates,
+  getTripDay,
   toCandidate,
+  toPhoto,
   type CandidatePage,
 } from '../../api/trips';
 import type { Candidate, Trip } from '../../mocks';
@@ -9,17 +12,22 @@ import type { Candidate, Trip } from '../../mocks';
 export const PAGE_SIZE = 5; // spec F2-11, 서버 기본값과 같다
 const SEARCH_DELAY_MS = 300;
 
+// 담은 장소. 목록에서도 챗봇 추천에서도 담는다
+export type PickedPlace = Pick<
+  Candidate,
+  'placeId' | 'name' | 'category' | 'photo'
+>;
+
 // 02c 장소 선택의 후보 목록(GET /api/trips/{tripId}/candidates)과 담은 장소
 // 검색어·카테고리·페이지가 바뀌면 다시 받고, 여행 조건이 바뀌면 담은 장소를 비운다
-export function useCandidates(trip: Trip | null) {
+export function useCandidates(trip: Trip | null, focused: boolean) {
   const [query, setQuery] = useState('');
   const [themeCode, setThemeCode] = useState<string>(); // 없으면 전체
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<CandidatePage>();
   const [loadFailed, setLoadFailed] = useState(false);
-  // 담은 장소. 저장 API 없이 동선 만들기 요청에 담아 보낸다 (F2-12). 동선에 이미 들어간 장소(inTrip)는 처음에 담아 둔다
-  const [picked, setPicked] = useState<Candidate[]>([]);
-  const [seen, setSeen] = useState<string[]>([]); // 이미 담아 본 inTrip 장소 (빼면 다시 담지 않는다)
+  // 담은 장소. 저장 API 없이 동선 만들기 요청에 담아 보낸다 (F2-12)
+  const [picked, setPicked] = useState<PickedPlace[]>([]);
   const tripId = trip?.tripId;
 
   // 조건을 바꾸면 후보가 달라지고 서버가 동선을 지운다. 담은 장소를 비우고 첫 페이지부터 다시 받는다
@@ -36,7 +44,6 @@ export function useCandidates(trip: Trip | null) {
   if (conditionKey !== lastConditionKey) {
     setLastConditionKey(conditionKey);
     setPicked([]);
-    setSeen([]);
     setPage(1);
   }
 
@@ -56,14 +63,6 @@ export function useCandidates(trip: Trip | null) {
           .then(res => {
             if (stale) return;
             setResult(res);
-            const inTrip = res.items
-              .filter(item => item.inTrip)
-              .map(toCandidate)
-              .filter(c => !seen.includes(c.placeId));
-            if (inTrip.length) {
-              setSeen(prev => [...prev, ...inTrip.map(c => c.placeId)]);
-              setPicked(prev => [...prev, ...inTrip]);
-            }
           })
           .catch(() => !stale && setLoadFailed(true));
       },
@@ -73,13 +72,61 @@ export function useCandidates(trip: Trip | null) {
       stale = true;
       clearTimeout(timer);
     };
-    // seen은 담기 기록이라 다시 부를 이유가 아니다
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tripId, query, themeCode, page, conditionKey]);
+
+  // 화면에 올 때마다 만들어 둔 동선에서 직접 담은 장소를 받아 담은 장소를 맞춘다. 동선에서 뺀 장소는 빼고,
+  // 동선에만 있는 장소는 담는다. 여기서 새로 담거나 뺀 것은 그대로 둔다. 맞추기 전에 동선을 만들면 장소가 빠진다
+  const inRoute = useRef<string[]>([]); // 마지막으로 맞춘 동선의 장소
+  const [routeSync, setRouteSync] = useState<'loading' | 'done' | 'failed'>(
+    'loading',
+  );
+  const routeDays = trip?.days;
+  const syncRoute = useCallback(() => {
+    if (!tripId || !focused) return;
+    if (!routeDays?.length) {
+      inRoute.current = [];
+      setRouteSync('done');
+      return;
+    }
+    let stale = false;
+    setRouteSync('loading');
+    Promise.all(routeDays.map(d => getTripDay(tripId, d.dayNumber)))
+      .then(days => {
+        if (stale) return;
+        const now = days
+          .flatMap(day => day.items)
+          .filter(item => item.origin === 'SELECTED')
+          .map(({ place }) => ({
+            placeId: String(place.placeId),
+            name: place.name,
+            category: categoryLabel(place),
+            photo: toPhoto(place.image),
+          }));
+        const before = inRoute.current;
+        inRoute.current = now.map(p => p.placeId);
+        const has = (list: PickedPlace[], id: string) =>
+          list.some(p => p.placeId === id);
+        setPicked(prev => [
+          ...prev.filter(
+            p => !before.includes(p.placeId) || has(now, p.placeId),
+          ),
+          ...now.filter(
+            p => !before.includes(p.placeId) && !has(prev, p.placeId),
+          ),
+        ]);
+        setRouteSync('done');
+      })
+      .catch(() => !stale && setRouteSync('failed'));
+    return () => {
+      stale = true;
+    };
+  }, [tripId, focused, routeDays]);
+  useEffect(syncRoute, [syncRoute]);
 
   const isPicked = (placeId: string) => picked.some(p => p.placeId === placeId);
 
   return {
+    conditionKey,
     query,
     // 검색어·카테고리가 바뀌면 첫 페이지부터
     search: (text: string) => {
@@ -99,11 +146,18 @@ export function useCandidates(trip: Trip | null) {
     loadFailed,
     picked,
     isPicked,
-    togglePick: (place: Candidate) =>
+    routeSync,
+    syncRoute,
+    // 방금 만든 동선에 들어간 장소. 동선 화면에서 빼고 돌아오면 담은 장소에서도 뺀다
+    routeCreated: (placeIds: string[]) => {
+      inRoute.current = placeIds;
+    },
+    togglePick: (place: PickedPlace) => {
       setPicked(prev =>
-        isPicked(place.placeId)
+        prev.some(p => p.placeId === place.placeId)
           ? prev.filter(p => p.placeId !== place.placeId)
           : [...prev, place],
-      ),
+      );
+    },
   };
 }
