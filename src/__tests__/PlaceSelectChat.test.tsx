@@ -27,7 +27,7 @@ const place = (placeId: number, name: string) => ({
   location: { lat: 37.565, lng: 126.976 },
 });
 const candidates = {
-  guide: { days: 3, recommendedMin: 9, recommendedMax: 15, maxPerDay: 6 },
+  guide: { days: 3, recommendedMin: 9, recommendedMax: 15 },
   items: [
     {
       rank: 1,

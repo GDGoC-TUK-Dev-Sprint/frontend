@@ -40,7 +40,7 @@ export type RootStackParamList = {
     placeId: string;
     preview?: { name: string; category: string; photo?: PlacePhoto };
   };
-  PlaceSelect: undefined;
+  PlaceSelect: { addToDay?: number } | undefined; // addToDay: 그 일자에 장소 추가
   Route: undefined;
   RouteMap: undefined;
   CostEstimate: undefined;

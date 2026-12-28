@@ -77,6 +77,8 @@ export function useCandidates(trip: Trip | null, focused: boolean) {
   // 화면에 올 때마다 만들어 둔 동선에서 직접 담은 장소를 받아 담은 장소를 맞춘다. 동선에서 뺀 장소는 빼고,
   // 동선에만 있는 장소는 담는다. 여기서 새로 담거나 뺀 것은 그대로 둔다. 맞추기 전에 동선을 만들면 장소가 빠진다
   const inRoute = useRef<string[]>([]); // 마지막으로 맞춘 동선의 장소
+  // 서버가 채워 넣은 추천·식사 장소. 이미 일정에 있어 일자에 더할 수 없다
+  const [scheduled, setScheduled] = useState<string[]>([]);
   const [routeSync, setRouteSync] = useState<'loading' | 'done' | 'failed'>(
     'loading',
   );
@@ -85,6 +87,7 @@ export function useCandidates(trip: Trip | null, focused: boolean) {
     if (!tripId || !focused) return;
     if (!routeDays?.length) {
       inRoute.current = [];
+      setScheduled([]);
       setRouteSync('done');
       return;
     }
@@ -93,6 +96,12 @@ export function useCandidates(trip: Trip | null, focused: boolean) {
     Promise.all(routeDays.map(d => getTripDay(tripId, d.dayNumber)))
       .then(days => {
         if (stale) return;
+        setScheduled(
+          days
+            .flatMap(day => day.items)
+            .filter(item => item.origin !== 'SELECTED')
+            .map(({ place }) => String(place.placeId)),
+        );
         const now = days
           .flatMap(day => day.items)
           .filter(item => item.origin === 'SELECTED')
@@ -145,7 +154,10 @@ export function useCandidates(trip: Trip | null, focused: boolean) {
     items: result?.items.map(toCandidate) ?? [],
     loadFailed,
     picked,
+    // 만들어 둔 동선에 없는 장소. 일자에 장소를 추가할 때 이것만 보낸다
+    newPicks: picked.filter(p => !inRoute.current.includes(p.placeId)),
     isPicked,
+    isScheduled: (placeId: string) => scheduled.includes(placeId),
     routeSync,
     syncRoute,
     // 방금 만든 동선에 들어간 장소. 동선 화면에서 빼고 돌아오면 담은 장소에서도 뺀다
