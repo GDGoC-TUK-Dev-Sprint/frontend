@@ -17,12 +17,14 @@ export type Trip = {
   tripId?: number; // 서버가 만든 여행이면 있다. 더미 여행은 없다
   tripNumber: string;
   title: string;
+  titleEdited?: boolean; // 사용자가 고친 제목. 서버에 저장하지 않아 다시 받은 제목으로 덮어쓰면 사라진다
   region: string;
   startDate: string; // YYYY-MM-DD
   endDate: string;
   travelers: number;
   // 장소 선택(02c) 조건 요약 카드용. GET /api/trips/{tripId} (spec API 18)
   stayName: string; // 숙소 이름 또는 "○○ 중심"
+  stayKey: string; // 같은 숙소인지 볼 때 쓴다. 이름은 언어를 바꾸면 달라진다
   budgetPerPerson?: number; // 원. 없으면 상관없음
   themes: { code: string; name: string }[]; // 고른 카테고리
   // 동선을 만든 뒤 일차 탭에 쓰는 일자 목록 (POST .../route 응답). 일정은 GET .../days/{dayNumber}로 받는다
@@ -51,6 +53,7 @@ export const mockTripSample: Trip = {
   endDate: '2026-11-15',
   travelers: 2,
   stayName: '명동 센트럴 호텔',
+  stayKey: 'PLACE:1',
   budgetPerPerson: 500000,
   themes: [
     { code: 'SH', name: '쇼핑' },

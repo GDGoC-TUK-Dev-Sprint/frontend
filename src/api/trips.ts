@@ -337,8 +337,9 @@ export const toPhoto = (image: PlaceSummary['image']): PlacePhoto | undefined =>
       }
     : undefined;
 
-export const categoryLabel = (place: PlaceSummary) =>
-  `${place.category.name} · ${place.classification.name}`;
+export const categoryLabel = (
+  place: Pick<PlaceSummary, 'category' | 'classification'>,
+) => `${place.category.name} · ${place.classification.name}`;
 
 export const toCandidate = (
   item: CandidatePage['items'][number],
