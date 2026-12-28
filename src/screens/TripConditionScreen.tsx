@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -38,7 +38,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'TripCondition'>;
 
 export default function TripConditionScreen({ navigation, route }: Props) {
   const editTripId = route.params?.tripId;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { setTrip } = useTrip();
   const insets = useSafeAreaInsets();
   const form = useTripCondition();
@@ -48,22 +48,31 @@ export default function TripConditionScreen({ navigation, route }: Props) {
   const [submitting, setSubmitting] = useState(false);
 
   // 조건 변경이면 여행 조건도 같이 받아 채운다 (지역은 선택지의 지역 목록에서 찾는다)
-  const { fill } = form;
+  // 언어를 바꾸면 선택지만 새 언어로 다시 받는다. 조건을 다시 채우면 고치던 입력이 사라진다
+  const { fill, relabel } = form;
+  const filled = useRef(false);
   const loadOptions = useCallback(() => {
+    let stale = false;
     setLoadFailed(false);
     Promise.all([
       getMetaOptions(),
-      editTripId ? getTrip(editTripId) : undefined,
+      editTripId && !filled.current ? getTrip(editTripId) : undefined,
     ])
       .then(([res, summary]) => {
+        if (stale) return;
         if (summary) fill(summary, res.areas);
+        else relabel(res.nationalities, res.areas);
+        filled.current = true;
         setOptions(res);
       })
-      .catch(() => setLoadFailed(true));
-    // fill은 렌더마다 새로 만들어지는 함수라 넣지 않는다
+      .catch(() => !stale && setLoadFailed(true));
+    return () => {
+      stale = true;
+    };
+    // fill·relabel은 렌더마다 새로 만들어지는 함수라 넣지 않는다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editTripId]);
-  useEffect(loadOptions, [loadOptions]);
+  useEffect(loadOptions, [loadOptions, i18n.language]);
 
   // 서버에 여행을 만든 뒤 장소 선택(02c)으로 간다. 뒤로 가면 조건 입력이 아니라 메인으로 돌아간다
   // TODO: 메인 티켓에는 확정한 여행만 나와야 한다(F4-10). 확정 흐름이 생기기 전까지는 만든 여행을 바로 저장한다

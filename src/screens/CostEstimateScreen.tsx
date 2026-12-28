@@ -33,7 +33,7 @@ type Basis = 'perPerson' | 'total';
 // 시안은 단일 금액·숙박 항목이 있지만 팀 결정대로 범위로 보여주고 숙박은 넣지 않는다 (spec §0)
 // 카드별 구역은 screens/costEstimate/에 있다
 export default function CostEstimateScreen({ navigation }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { trip } = useTrip();
   const [estimate, setEstimate] = useState<CostEstimate>();
@@ -51,8 +51,8 @@ export default function CostEstimateScreen({ navigation }: Props) {
       .then(setEstimate)
       .catch(() => setFailed(true));
   }, [tripId]);
-  // 표시 통화를 바꾸면 금액을 새 통화로 다시 받는다
-  useEffect(load, [load, displayCurrency]);
+  // 표시 통화나 언어를 바꾸면 금액·안내 문구를 다시 받는다
+  useEffect(load, [load, displayCurrency, i18n.language]);
 
   if (!trip || !tripId) {
     return <StateView type="empty" message={t('placeSelect.noTrip')} />;
@@ -65,7 +65,8 @@ export default function CostEstimateScreen({ navigation }: Props) {
     );
   }
 
-  // 확정하면 편집할 수 없다 (POST .../confirm). 확정한 여행을 메인 티켓으로 보여준다
+  // 확정한 여행을 메인 티켓으로 보여준다 (POST .../confirm)
+  // 이미 확정한 여행도 동선을 고쳤으면 다시 확정한다. 서버가 예상 경비를 덮어쓴다
   const confirm = async () => {
     setConfirming(true);
     setConfirmError(null);
@@ -81,6 +82,9 @@ export default function CostEstimateScreen({ navigation }: Props) {
     }
   };
 
+  // 끝난 확정 여행은 다시 확정해도 서버가 예상 경비를 바꾸지 않아 막는다 (지출 리포트의 비교 기준)
+  const ended =
+    !estimate.trip.editable && estimate.trip.progress === 'COMPLETED';
   const view = estimate[basis];
 
   return (
@@ -141,7 +145,7 @@ export default function CostEstimateScreen({ navigation }: Props) {
         <Button
           label={t('cost.confirm')}
           onPress={confirm}
-          disabled={confirming || !estimate.trip.editable}
+          disabled={confirming || ended}
           shadow
         />
       </View>
