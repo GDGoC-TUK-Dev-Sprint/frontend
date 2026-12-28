@@ -1,5 +1,5 @@
 import i18n from '../i18n';
-import { getCurrency } from '../settings/preferences';
+import { getCurrency, type Currency } from '../settings/preferences';
 import { clearTokens, saveTokens, type Tokens } from '../auth/tokenStorage';
 
 // 배포 서버 (backend develop이 자동 배포된다)
@@ -32,17 +32,22 @@ export function setSessionExpiredHandler(handler: () => void) {
 }
 
 // timeoutMs: 답이 오래 걸리는 호출(챗봇)만 기본 10초 대신 쓴다
-type Options = { body?: unknown; auth?: boolean; timeoutMs?: number };
+type Options = {
+  body?: unknown;
+  auth?: boolean;
+  timeoutMs?: number;
+  currency?: Currency; // 환율 폴백 때만 넣는다
+};
 
 async function send(
   method: string,
   path: string,
-  { body, auth = true, timeoutMs = REQUEST_TIMEOUT_MS }: Options,
-) {
+  { body, auth = true, timeoutMs = REQUEST_TIMEOUT_MS, currency }: Options,
+): Promise<Response> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'Accept-Language': i18n.language === 'ko' ? 'ko' : 'en',
-    'X-Currency': getCurrency(),
+    'X-Currency': currency ?? getCurrency(),
   };
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
@@ -54,12 +59,26 @@ async function send(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(API_BASE_URL + path, {
+    const res = await fetch(API_BASE_URL + path, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
+    // 서버에 환율이 없으면 외화 요청이 모두 503이 되어 화면이 막힌다. 원화로 한 번 다시 받는다
+    if (
+      res.status === 503 &&
+      headers['X-Currency'] !== 'KRW' &&
+      (
+        await res
+          .clone()
+          .json()
+          .catch(() => null)
+      )?.code === 'EXCHANGE_RATE_UNAVAILABLE'
+    ) {
+      return send(method, path, { body, auth, timeoutMs, currency: 'KRW' });
+    }
+    return res;
   } catch {
     throw new ApiError(0, 'NETWORK');
   } finally {

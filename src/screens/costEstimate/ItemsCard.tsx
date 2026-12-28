@@ -15,7 +15,7 @@ const ITEM_COLORS: Record<string, [string, string]> = {
   TRANSPORT: ['#339AF0', '#E7F5FF'],
   OTHER: ['#845EF7', '#F3F0FF'],
 };
-const itemColor = (code: string) =>
+export const itemColor = (code: string) =>
   ITEM_COLORS[code] ?? [colors.text.subtle, colors.surface.subtle];
 
 // 항목별 예상 경비. 설명 자리에는 계산 근거 문장을 보여준다 (F4-5)

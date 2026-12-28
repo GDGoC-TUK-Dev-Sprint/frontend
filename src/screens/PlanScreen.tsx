@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import StateView from '../components/StateView';
 import CalendarIcon from '../assets/icons/calendar.svg';
-import CheckIcon from '../assets/icons/check.svg';
 import PenIcon from '../assets/icons/pen.svg';
 import type { TripDay } from '../mocks';
 import { DayTabs, TripSummaryCard } from '../components/TripHeader';
@@ -103,7 +102,12 @@ export default function PlanScreen({ navigation }: Props) {
 
       <DayTabs days={days} selected={dayNumber} onSelect={selectDay} />
 
-      <DaySummary day={day} />
+      <DaySummary
+        day={day}
+        onPressCost={() =>
+          navigation.navigate('DayCost', { dayNumber: day.dayNumber })
+        }
+      />
 
       <View style={styles.group}>
         <DayTimeline
@@ -115,10 +119,11 @@ export default function PlanScreen({ navigation }: Props) {
             })
           }
         />
-        {/* TODO: 장소 추가 API가 없다 (spec F3-3, §2.2). 고른 장소를 이 일정에 넣는 방식은 동선 연동 때 정한다 */}
         <Button
           label={t('plan.addPlace')}
-          onPress={() => navigation.navigate('PlaceSelect')}
+          onPress={() =>
+            navigation.navigate('PlaceSelect', { addToDay: dayNumber })
+          }
           variant="outline"
           size="medium"
           icon={CalendarIcon}
@@ -138,7 +143,13 @@ export default function PlanScreen({ navigation }: Props) {
   );
 }
 
-function DaySummary({ day }: { day: TripDay }) {
+function DaySummary({
+  day,
+  onPressCost,
+}: {
+  day: TripDay;
+  onPressCost: () => void;
+}) {
   const { t } = useTranslation();
   const formatDuration = useFormatDuration();
   return (
@@ -163,33 +174,12 @@ function DaySummary({ day }: { day: TripDay }) {
           })}
         </Text>
       </View>
-      <View style={styles.notes}>
-        <View style={[styles.row, styles.fare]}>
-          <Text style={[typography.bodyBase, { color: colors.text.base }]}>
-            {t('plan.transitFare')}
-          </Text>
-          <Text
-            style={[typography.bodyStrong, { color: colors.brand.primary }]}
-          >
-            {t('plan.farePerPerson', { amount: day.transitFarePerPerson })}
-          </Text>
-        </View>
-        {/* 계획 확인 탭은 확정한 여행만 보여준다 (spec F4-10) */}
-        <View style={styles.readOnly}>
-          <View style={styles.check}>
-            <CheckIcon width={16} height={16} color={colors.surface.default} />
-          </View>
-          <Text
-            style={[
-              typography.bodyBase,
-              styles.flex,
-              { color: colors.text.base },
-            ]}
-          >
-            {t('plan.readOnly')}
-          </Text>
-        </View>
-      </View>
+      <Button
+        label={t('plan.viewDayCost')}
+        variant="tonal"
+        size="medium"
+        onPress={onPressCost}
+      />
     </View>
   );
 }
@@ -197,7 +187,6 @@ function DaySummary({ day }: { day: TripDay }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface.base },
   content: { gap: spacing.sectionGap, padding: spacing.screenPadding },
-  flex: { flex: 1 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -233,28 +222,5 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: 13.5,
     color: colors.text.emphasis,
-  },
-  notes: { gap: 10 },
-  fare: {
-    gap: 8,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: colors.brand.surfaceSubtle,
-  },
-  readOnly: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 8,
-    borderRadius: 8,
-    backgroundColor: colors.surface.subtle,
-  },
-  check: {
-    width: 20,
-    height: 20,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.brand.primary,
   },
 });

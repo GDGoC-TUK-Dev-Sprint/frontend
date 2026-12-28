@@ -85,3 +85,35 @@ test('서버에 닿지 못하면 status 0', async () => {
     new ApiError(0, 'NETWORK'),
   );
 });
+
+describe('환율이 없을 때', () => {
+  const withClone = (status: number, body: unknown) => ({
+    ...json(status, body),
+    clone: () => ({ json: async () => body }),
+  });
+
+  test('외화 요청이 503 EXCHANGE_RATE_UNAVAILABLE이면 원화로 한 번 다시 보낸다', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        withClone(503, { code: 'EXCHANGE_RATE_UNAVAILABLE' }),
+      )
+      .mockResolvedValueOnce(json(200, { ok: true }));
+    const { applyPreferences } = require('../settings/preferences');
+    await applyPreferences('ko', 'JPY');
+
+    await expect(request('GET', '/api/trips/1/cost-estimate')).resolves.toEqual(
+      { ok: true },
+    );
+    expect(fetchMock.mock.calls[0][1].headers['X-Currency']).toBe('JPY');
+    expect(fetchMock.mock.calls[1][1].headers['X-Currency']).toBe('KRW');
+    await applyPreferences('ko', 'KRW');
+  });
+
+  test('원화 요청의 503은 그대로 던진다', async () => {
+    fetchMock.mockResolvedValueOnce(
+      withClone(503, { code: 'EXCHANGE_RATE_UNAVAILABLE' }),
+    );
+    await expect(request('GET', '/x')).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

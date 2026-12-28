@@ -32,6 +32,8 @@ type Props = {
   addLabel: string; // "담기"
   addedLabel: string; // "담김"
   onToggleAdd: () => void;
+  // 이미 일정에 들어 있는 장소. 담을 수 없고 이 문구만 보여준다
+  inScheduleLabel?: string;
   onPress?: () => void;
 };
 
@@ -47,6 +49,7 @@ export default function PlaceCard({
   addLabel,
   addedLabel,
   onToggleAdd,
+  inScheduleLabel,
   onPress,
 }: Props) {
   return (
@@ -89,15 +92,28 @@ export default function PlaceCard({
             <Badge key={reason} label={reason} tone="muted" />
           ))}
         </View>
-        <Button
-          label={added ? addedLabel : addLabel}
-          onPress={onToggleAdd}
-          variant={added ? 'primary' : 'ghost'}
-          size="small"
-          icon={added ? CheckIcon : PlusIcon}
-          iconPosition="left"
-          style={!added && styles.add}
-        />
+        {inScheduleLabel ? (
+          <Button
+            label={inScheduleLabel}
+            onPress={() => {}}
+            variant="ghost"
+            size="small"
+            icon={CheckIcon}
+            iconPosition="left"
+            disabled
+            style={styles.add}
+          />
+        ) : (
+          <Button
+            label={added ? addedLabel : addLabel}
+            onPress={onToggleAdd}
+            variant={added ? 'primary' : 'ghost'}
+            size="small"
+            icon={added ? CheckIcon : PlusIcon}
+            iconPosition="left"
+            style={!added && styles.add}
+          />
+        )}
       </View>
     </Pressable>
   );

@@ -17,7 +17,7 @@ import ChatIcon from '../assets/icons/chat.svg';
 import EffectIcon from '../assets/icons/effect.svg';
 import WarningIcon from '../assets/icons/warning.svg';
 import { ApiError } from '../api/client';
-import { createRoute } from '../api/trips';
+import { addTripItem, createRoute } from '../api/trips';
 import type { Candidate } from '../mocks';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { useTrip } from '../trips/TripContext';
@@ -32,7 +32,8 @@ import { PAGE_SIZE, useCandidates } from './placeSelect/useCandidates';
 type Props = NativeStackScreenProps<RootStackParamList, 'PlaceSelect'>;
 
 // Figma 「02c 장소 선택」 (spec F2). 후보 목록·검색·담기 상태는 placeSelect/useCandidates
-export default function PlaceSelectScreen({ navigation }: Props) {
+export default function PlaceSelectScreen({ navigation, route }: Props) {
+  const addToDay = route.params?.addToDay; // 있으면 만든 동선의 그 일자에 장소만 더한다
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { trip, setTrip } = useTrip();
@@ -50,14 +51,21 @@ export default function PlaceSelectScreen({ navigation }: Props) {
     items: pageItems,
     loadFailed,
     picked,
+    newPicks,
     isPicked,
-    togglePick,
+    togglePick: pick,
+    isScheduled,
     routeSync,
     syncRoute,
     routeCreated,
   } = useCandidates(trip, focused);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // 담은 장소를 바꾸면 이전 오류 문구는 더 맞지 않는다
+  const togglePick: typeof pick = place => {
+    setSubmitError(null);
+    pick(place);
+  };
   // 시트를 닫아도 대화가 남게 화면이 들고 있는다
   const chat = useChat();
   // 조건이 바뀌면 담은 장소처럼 대화도 비운다. 옛 기간에만 여는 행사를 담지 않게
@@ -117,14 +125,67 @@ export default function PlaceSelectScreen({ navigation }: Props) {
       setSubmitting(false);
       navigation.navigate('Route');
     } catch (e) {
-      const tooMany = e instanceof ApiError && e.code === 'TOO_MANY_PLACES';
       setSubmitError(
-        tooMany
-          ? t('placeSelect.tooMany', { perDay: guide?.maxPerDay })
-          : t('auth.networkError'),
+        t(
+          e instanceof ApiError && e.code === 'TOO_MANY_PLACES'
+            ? 'placeSelect.tooManyPlaces'
+            : 'auth.networkError',
+        ),
       );
       setSubmitting(false);
     }
+  };
+
+  // 계획 확인의 「장소 추가」: 새로 담은 장소를 그 일자에 하나씩 넣는다 (POST .../days/{n}/items)
+  // 동선을 다시 만들지 않으므로 이미 짠 순서와 식사 자리가 그대로 남는다
+  const addPlaces = async () => {
+    if (!addToDay) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    let failure: unknown;
+    // 다른 일자에 이미 있는 장소(409)는 건너뛰고 나머지를 계속 넣는다. 하나가 막아 전부 멈추지 않게 한다
+    const skipped: typeof newPicks = [];
+    try {
+      for (const p of newPicks) {
+        try {
+          await addTripItem(tripId, addToDay, Number(p.placeId));
+        } catch (e) {
+          if (e instanceof ApiError && e.code === 'PLACE_ALREADY_IN_TRIP') {
+            skipped.push(p);
+          } else {
+            throw e;
+          }
+        }
+      }
+    } catch (e) {
+      failure = e;
+    }
+    // 건너뛴 장소는 담은 장소에서 뺀다. 남겨 두면 버튼을 다시 눌러도 같은 오류만 난다
+    skipped.forEach(pick);
+    // 일자 목록을 새 배열로 바꿔 계획 확인과 담은 장소가 서버 일정을 다시 받게 한다. 일부만 들어갔어도 맞는다
+    setTrip({ ...trip, days: trip.days?.map(d => ({ ...d })) });
+    setSubmitting(false);
+    if (!failure && !skipped.length) {
+      navigation.goBack();
+      return;
+    }
+    if (!failure) {
+      setSubmitError(
+        t('placeSelect.alreadyInTripNames', {
+          names: skipped.map(p => p.name).join(', '),
+        }),
+      );
+      return;
+    }
+    const code = failure instanceof ApiError ? failure.code : '';
+    const known = {
+      TRIP_COMPLETED: 'placeSelect.tripCompleted',
+      PLACE_ALREADY_IN_TRIP: 'placeSelect.alreadyInTrip',
+      DAY_PASSED: 'placeSelect.dayPassed',
+      DAY_FULL: 'placeSelect.dayFull',
+      PLACE_NOT_SELECTABLE: 'placeSelect.notSelectable',
+    } as const;
+    setSubmitError(t(known[code as keyof typeof known] ?? 'auth.networkError'));
   };
 
   return (
@@ -189,7 +250,6 @@ export default function PlaceSelectScreen({ navigation }: Props) {
               {t('placeSelect.recommendInfo', {
                 days: guide?.days ?? trip.days?.length ?? 0,
                 ...range,
-                perDay: guide?.maxPerDay ?? 0,
               })}
             </Text>
           </View>
@@ -224,6 +284,11 @@ export default function PlaceSelectScreen({ navigation }: Props) {
                   addLabel={t('placeSelect.add')}
                   addedLabel={t('placeSelect.added')}
                   onToggleAdd={() => togglePick(place)}
+                  inScheduleLabel={
+                    addToDay && isScheduled(place.placeId)
+                      ? t('placeSelect.inSchedule')
+                      : undefined
+                  }
                   onPress={() =>
                     navigation.navigate('PlaceDetail', {
                       placeId: place.placeId,
@@ -293,10 +358,19 @@ export default function PlaceSelectScreen({ navigation }: Props) {
           </>
         ) : (
           <Button
-            label={t('placeSelect.makeRoute', { count: picked.length })}
-            onPress={makeRoute}
+            label={
+              addToDay
+                ? t('placeSelect.addToDay', {
+                    count: newPicks.length,
+                    day: addToDay,
+                  })
+                : t('placeSelect.makeRoute', { count: picked.length })
+            }
+            onPress={addToDay ? addPlaces : makeRoute}
             disabled={
-              picked.length === 0 || submitting || routeSync === 'loading'
+              (addToDay ? newPicks.length === 0 : picked.length === 0) ||
+              submitting ||
+              routeSync === 'loading'
             }
             icon={ArrowForwardIcon}
             iconSize={12}

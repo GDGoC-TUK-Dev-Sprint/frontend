@@ -170,7 +170,6 @@ export type CandidatePage = {
     days: number;
     recommendedMin: number;
     recommendedMax: number;
-    maxPerDay: number;
   };
   items: {
     rank: number | null; // 검색이면 null
@@ -230,7 +229,7 @@ export type TripDayResponse = {
     itemId: number;
     seq: number;
     place: PlaceSummary;
-    origin: 'SELECTED' | 'MEAL';
+    origin: 'SELECTED' | 'MEAL' | 'AUTO_FILL'; // AUTO_FILL: 서버가 하루를 채우려고 넣은 추천 장소
     mealType: 'LUNCH' | 'DINNER' | null;
     arriveTime: string;
     departTime: string;
@@ -256,6 +255,19 @@ export function reorderDay(
     'PUT',
     `/api/trips/${tripId}/days/${dayNumber}/order`,
     { body: { itemIds } },
+  );
+}
+
+// 일정에 장소 추가: 순서는 서버가 정하고, 바뀐 일자 전체를 돌려준다
+export function addTripItem(
+  tripId: number,
+  dayNumber: number,
+  placeId: number,
+) {
+  return request<TripDayResponse>(
+    'POST',
+    `/api/trips/${tripId}/days/${dayNumber}/items`,
+    { body: { placeId } },
   );
 }
 

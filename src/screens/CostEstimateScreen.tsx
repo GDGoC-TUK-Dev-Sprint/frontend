@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -8,10 +8,9 @@ import StateView from '../components/StateView';
 import { TripStatusBadge, TripSummaryCard } from '../components/TripHeader';
 import ChartIcon from '../assets/icons/cost-chart.svg';
 import { ApiError } from '../api/client';
-import { confirmTrip, getCostEstimate, type CostEstimate } from '../api/trips';
+import { confirmTrip } from '../api/trips';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { useTrip } from '../trips/TripContext';
-import { useCurrency } from '../settings/preferences';
 import {
   colors,
   fontFamily,
@@ -20,39 +19,28 @@ import {
   typography,
 } from '../theme/tokens';
 import { formatRange } from '../utils/money';
+import BasisToggle, { type Basis } from './costEstimate/BasisToggle';
 import BudgetCard from './costEstimate/BudgetCard';
 import DaysCard from './costEstimate/DaysCard';
 import ItemsCard from './costEstimate/ItemsCard';
 import NotesCard from './costEstimate/NotesCard';
 import { CardHeader, FIGMA, shared } from './costEstimate/shared';
+import { useCostEstimate } from './costEstimate/useCostEstimate';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CostEstimate'>;
-type Basis = 'perPerson' | 'total';
 
 // Figma 「04 예상 경비」 (spec F4). 모든 수치는 GET /api/trips/{tripId}/cost-estimate 응답 하나에서 나온다 (F4-9)
 // 시안은 단일 금액·숙박 항목이 있지만 팀 결정대로 범위로 보여주고 숙박은 넣지 않는다 (spec §0)
 // 카드별 구역은 screens/costEstimate/에 있다
 export default function CostEstimateScreen({ navigation }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { trip } = useTrip();
-  const [estimate, setEstimate] = useState<CostEstimate>();
-  const [failed, setFailed] = useState(false);
   const [basis, setBasis] = useState<Basis>('total');
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const tripId = trip?.tripId;
-  const displayCurrency = useCurrency();
-
-  const load = useCallback(() => {
-    if (!tripId) return;
-    setFailed(false);
-    getCostEstimate(tripId)
-      .then(setEstimate)
-      .catch(() => setFailed(true));
-  }, [tripId]);
-  // 표시 통화나 언어를 바꾸면 금액·안내 문구를 다시 받는다
-  useEffect(load, [load, displayCurrency, i18n.language]);
+  const { estimate, failed, load } = useCostEstimate(tripId);
 
   if (!trip || !tripId) {
     return <StateView type="empty" message={t('placeSelect.noTrip')} />;
@@ -153,44 +141,6 @@ export default function CostEstimateScreen({ navigation }: Props) {
   );
 }
 
-// 1인 기준 / 전체 기준 (F4-3). 두 금액이 한 응답에 있어 다시 요청하지 않는다
-function BasisToggle({
-  value,
-  onChange,
-}: {
-  value: Basis;
-  onChange: (next: Basis) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <View style={styles.toggle}>
-      {(['perPerson', 'total'] as const).map(option => {
-        const selected = option === value;
-        return (
-          <Pressable
-            key={option}
-            onPress={() => onChange(option)}
-            style={[styles.toggleButton, selected && styles.toggleSelected]}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-          >
-            <Text
-              style={[
-                typography.captionBase,
-                {
-                  color: selected ? colors.surface.default : colors.text.subtle,
-                },
-              ]}
-            >
-              {t(option === 'total' ? 'cost.totalBasis' : 'cost.perPerson')}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface.base },
   content: { gap: spacing.sectionGap, padding: spacing.screenPadding },
@@ -223,20 +173,6 @@ const styles = StyleSheet.create({
     borderRadius: 9999,
     backgroundColor: FIGMA.accentSoft,
   },
-  toggle: {
-    flexDirection: 'row',
-    padding: 3,
-    borderWidth: 1,
-    borderColor: colors.surface.subtle,
-    borderRadius: 9999,
-    backgroundColor: '#F8F9FA', // Figma 값
-  },
-  toggleButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 9999,
-  },
-  toggleSelected: { backgroundColor: colors.brand.primary },
   error: {
     ...typography.bodySubtle,
     color: colors.text.negative,
