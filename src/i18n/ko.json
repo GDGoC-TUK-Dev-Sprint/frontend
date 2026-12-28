@@ -369,6 +369,8 @@
   "expense": {
     "totalBasis": "전체 기준 ({{count}}인)",
     "completed": "완료",
+    "visitedPlaces": "다녀온 장소",
+    "visitedPlacesHint": "좋았던 장소에 하트를 눌러 찜해 두세요",
     "notCompleted": "끝난 확정 여행만 지출을 입력할 수 있어요",
     "notSaved": "아직 입력한 지출이 없어요",
     "heading": "이번 여행에서는\n얼마나 사용하셨나요?",
