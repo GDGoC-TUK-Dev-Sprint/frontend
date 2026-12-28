@@ -9,7 +9,6 @@ import {
 import {
   NaverMapMarkerOverlay,
   NaverMapPolylineOverlay,
-  NaverMapView,
   type NaverMapViewRef,
 } from '@mj-studio/react-native-naver-map';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -17,6 +16,7 @@ import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
+import OverlayMapView from '../components/OverlayMapView';
 import StateView from '../components/StateView';
 import {
   DayTabs,
@@ -123,7 +123,7 @@ export default function MapScreen({ navigation, route: screen }: Props) {
       )}
 
       <View style={styles.mapArea}>
-        <NaverMapView
+        <OverlayMapView
           ref={mapRef}
           style={StyleSheet.absoluteFill}
           initialRegion={day ? regionFor(dayPoints(day)) : SEOUL_REGION}
@@ -198,7 +198,7 @@ export default function MapScreen({ navigation, route: screen }: Props) {
               ))}
             </>
           )}
-        </NaverMapView>
+        </OverlayMapView>
 
         {day && (
           <View style={styles.summary}>
