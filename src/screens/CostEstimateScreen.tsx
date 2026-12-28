@@ -65,7 +65,8 @@ export default function CostEstimateScreen({ navigation }: Props) {
     );
   }
 
-  // 확정하면 편집할 수 없다 (POST .../confirm). 확정한 여행을 메인 티켓으로 보여준다
+  // 확정한 여행을 메인 티켓으로 보여준다 (POST .../confirm)
+  // 이미 확정한 여행도 동선을 고쳤으면 다시 확정한다. 서버가 예상 경비를 덮어쓴다
   const confirm = async () => {
     setConfirming(true);
     setConfirmError(null);
@@ -81,6 +82,9 @@ export default function CostEstimateScreen({ navigation }: Props) {
     }
   };
 
+  // 끝난 확정 여행은 다시 확정해도 서버가 예상 경비를 바꾸지 않아 막는다 (지출 리포트의 비교 기준)
+  const ended =
+    !estimate.trip.editable && estimate.trip.progress === 'COMPLETED';
   const view = estimate[basis];
 
   return (
@@ -141,7 +145,7 @@ export default function CostEstimateScreen({ navigation }: Props) {
         <Button
           label={t('cost.confirm')}
           onPress={confirm}
-          disabled={confirming || !estimate.trip.editable}
+          disabled={confirming || ended}
           shadow
         />
       </View>

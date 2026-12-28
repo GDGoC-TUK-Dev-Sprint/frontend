@@ -318,7 +318,7 @@ export function getCostEstimate(tripId: number) {
   return request<CostEstimate>('GET', `/api/trips/${tripId}/cost-estimate`);
 }
 
-// 확정하면 편집할 수 없고, 끝나지 않은 확정 여행은 하나만 둔다
+// 이미 확정한 여행이면 예상 경비만 덮어쓴다. 끝나지 않은 확정 여행은 하나만 둔다
 export function confirmTrip(tripId: number) {
   return request<TripSummary>('POST', `/api/trips/${tripId}/confirm`);
 }
