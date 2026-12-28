@@ -418,6 +418,8 @@
     "shareTitle": "Spending breakdown",
     "shareTotal": "100% total",
     "backToTrips": "Back to my trips",
+    "visitedPlaces": "Places you visited",
+    "visitedPlacesHint": "Tap the heart on the places you loved to save them",
     "shareReport": "Save & share report image",
     "shareFailed": "Couldn't create the report image. Please try again.",
     "writeExpense": "Enter expenses",

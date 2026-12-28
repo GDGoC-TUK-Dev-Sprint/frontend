@@ -25,6 +25,7 @@ import {
   ProgressBar,
   type Basis,
 } from './expense/shared';
+import VisitedPlaces from './expense/VisitedPlaces';
 import {
   colors,
   fontFamily,
@@ -506,6 +507,11 @@ export default function ExpenseReportScreen({ navigation, route }: Props) {
             </View>
           )}
         </View>
+
+        {/* 공유 이미지에는 넣지 않는다 (reportRef 밖) */}
+        <View style={styles.visited}>
+          <VisitedPlaces tripId={tripId} days={report.trip.days} />
+        </View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
@@ -534,6 +540,10 @@ const styles = StyleSheet.create({
     gap: 20,
     padding: spacing.screenPadding,
     backgroundColor: colors.surface.base,
+  },
+  visited: {
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.screenPadding,
   },
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
