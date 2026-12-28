@@ -124,8 +124,14 @@ export default function PlaceSelectScreen({ navigation, route }: Props) {
       }
       setSubmitting(false);
       navigation.navigate('Route');
-    } catch {
-      setSubmitError(t('auth.networkError'));
+    } catch (e) {
+      setSubmitError(
+        t(
+          e instanceof ApiError && e.code === 'TOO_MANY_PLACES'
+            ? 'placeSelect.tooManyPlaces'
+            : 'auth.networkError',
+        ),
+      );
       setSubmitting(false);
     }
   };
@@ -137,18 +143,38 @@ export default function PlaceSelectScreen({ navigation, route }: Props) {
     setSubmitting(true);
     setSubmitError(null);
     let failure: unknown;
+    // 다른 일자에 이미 있는 장소(409)는 건너뛰고 나머지를 계속 넣는다. 하나가 막아 전부 멈추지 않게 한다
+    const skipped: typeof newPicks = [];
     try {
       for (const p of newPicks) {
-        await addTripItem(tripId, addToDay, Number(p.placeId));
+        try {
+          await addTripItem(tripId, addToDay, Number(p.placeId));
+        } catch (e) {
+          if (e instanceof ApiError && e.code === 'PLACE_ALREADY_IN_TRIP') {
+            skipped.push(p);
+          } else {
+            throw e;
+          }
+        }
       }
     } catch (e) {
       failure = e;
     }
+    // 건너뛴 장소는 담은 장소에서 뺀다. 남겨 두면 버튼을 다시 눌러도 같은 오류만 난다
+    skipped.forEach(pick);
     // 일자 목록을 새 배열로 바꿔 계획 확인과 담은 장소가 서버 일정을 다시 받게 한다. 일부만 들어갔어도 맞는다
     setTrip({ ...trip, days: trip.days?.map(d => ({ ...d })) });
     setSubmitting(false);
-    if (!failure) {
+    if (!failure && !skipped.length) {
       navigation.goBack();
+      return;
+    }
+    if (!failure) {
+      setSubmitError(
+        t('placeSelect.alreadyInTripNames', {
+          names: skipped.map(p => p.name).join(', '),
+        }),
+      );
       return;
     }
     const code = failure instanceof ApiError ? failure.code : '';
@@ -156,6 +182,7 @@ export default function PlaceSelectScreen({ navigation, route }: Props) {
       TRIP_COMPLETED: 'placeSelect.tripCompleted',
       PLACE_ALREADY_IN_TRIP: 'placeSelect.alreadyInTrip',
       DAY_PASSED: 'placeSelect.dayPassed',
+      DAY_FULL: 'placeSelect.dayFull',
       PLACE_NOT_SELECTABLE: 'placeSelect.notSelectable',
     } as const;
     setSubmitError(t(known[code as keyof typeof known] ?? 'auth.networkError'));
