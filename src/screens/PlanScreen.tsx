@@ -102,7 +102,12 @@ export default function PlanScreen({ navigation }: Props) {
 
       <DayTabs days={days} selected={dayNumber} onSelect={selectDay} />
 
-      <DaySummary day={day} />
+      <DaySummary
+        day={day}
+        onPressCost={() =>
+          navigation.navigate('DayCost', { dayNumber: day.dayNumber })
+        }
+      />
 
       <View style={styles.group}>
         <DayTimeline
@@ -138,7 +143,13 @@ export default function PlanScreen({ navigation }: Props) {
   );
 }
 
-function DaySummary({ day }: { day: TripDay }) {
+function DaySummary({
+  day,
+  onPressCost,
+}: {
+  day: TripDay;
+  onPressCost: () => void;
+}) {
   const { t } = useTranslation();
   const formatDuration = useFormatDuration();
   return (
@@ -163,18 +174,12 @@ function DaySummary({ day }: { day: TripDay }) {
           })}
         </Text>
       </View>
-      <View style={styles.notes}>
-        <View style={[styles.row, styles.fare]}>
-          <Text style={[typography.bodyBase, { color: colors.text.base }]}>
-            {t('plan.transitFare')}
-          </Text>
-          <Text
-            style={[typography.bodyStrong, { color: colors.brand.primary }]}
-          >
-            {t('plan.farePerPerson', { amount: day.transitFarePerPerson })}
-          </Text>
-        </View>
-      </View>
+      <Button
+        label={t('plan.viewDayCost')}
+        variant="tonal"
+        size="medium"
+        onPress={onPressCost}
+      />
     </View>
   );
 }
@@ -217,12 +222,5 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: 13.5,
     color: colors.text.emphasis,
-  },
-  notes: { gap: 10 },
-  fare: {
-    gap: 8,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: colors.brand.surfaceSubtle,
   },
 });

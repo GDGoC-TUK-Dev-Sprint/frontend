@@ -17,6 +17,7 @@ import OnboardingScreen from '../screens/OnboardingScreen';
 import PlaceDetailScreen from '../screens/PlaceDetailScreen';
 import PlaceSelectScreen from '../screens/PlaceSelectScreen';
 import CostEstimateScreen from '../screens/CostEstimateScreen';
+import DayCostScreen from '../screens/DayCostScreen';
 import ExpenseInputScreen from '../screens/ExpenseInputScreen';
 import ExpenseReportScreen from '../screens/ExpenseReportScreen';
 import RouteScreen from '../screens/RouteScreen';
@@ -44,6 +45,7 @@ export type RootStackParamList = {
   Route: undefined;
   RouteMap: undefined;
   CostEstimate: undefined;
+  DayCost: { dayNumber: number }; // 계획 확인에서 고른 일자의 예상 경비
   ExpenseInput: { tripId: number };
   ExpenseReport: { tripId: number };
 };
@@ -104,6 +106,11 @@ export default function RootNavigator() {
               name="CostEstimate"
               component={CostEstimateScreen}
               options={{ header: renderMainHeader }}
+            />
+            <Stack.Screen
+              name="DayCost"
+              component={DayCostScreen}
+              options={{ title: t('cost.dayTitle'), header: renderBackHeader }}
             />
             {/* Figma 「08 지출 입력」·「09 지출 리포트」: 메인과 같은 헤더 */}
             <Stack.Screen
