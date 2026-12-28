@@ -1,11 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import {
-  NaverMapMarkerOverlay,
-  NaverMapView,
-} from '@mj-studio/react-native-naver-map';
+import { NaverMapMarkerOverlay } from '@mj-studio/react-native-naver-map';
 import { useTranslation } from 'react-i18next';
 import ChevronRightIcon from '../../assets/icons/chevron-right.svg';
+import OverlayMapView from '../../components/OverlayMapView';
 import type { PlaceDetail } from '../../mocks';
 import { colors, typography } from '../../theme/tokens';
 
@@ -30,7 +28,7 @@ export default function LocationSection({
 
       <View style={styles.mapBox}>
         {/* 미리보기라 지도 조작은 막는다 */}
-        <NaverMapView
+        <OverlayMapView
           style={StyleSheet.absoluteFill}
           initialCamera={{
             latitude: place.lat,
@@ -53,7 +51,7 @@ export default function LocationSection({
             longitude={place.lng}
             tintColor={colors.brand.primary}
           />
-        </NaverMapView>
+        </OverlayMapView>
 
         {transit && (
           <View style={styles.station}>
